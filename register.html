@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta name="description" content="MitiHub Registration">
+  <meta name="author" content="">
+  <title>MitiHub - Register</title>
+  <link href="css/sb-admin-2.min.css" rel="stylesheet">
+</head>
+<body class="bg-gradient-primary">
+  <div class="container">
+    <div class="card o-hidden border-0 shadow-lg my-5">
+      <div class="card-body p-0">
+        <div class="row">
+          <div class="col-lg-5 d-none d-lg-block bg-register-image"></div>
+          <div class="col-lg-7">
+            <div class="p-5">
+              <div class="text-center">
+                <h1 class="h4 text-gray-900 mb-4" data-i18n="register">Register</h1>
+              </div>
+              <form class="user" id="regForm">
+                <div class="form-group">
+                  <input type="text" class="form-control form-control-user" id="name" placeholder="Name">
+                </div>
+                <div class="form-group">
+                  <input type="text" class="form-control form-control-user" id="email" placeholder="Email (optional)">
+                </div>
+                <div class="form-group">
+                  <input type="text" class="form-control form-control-user" id="phone" placeholder="Phone (optional)">
+                </div>
+                <div class="form-group">
+                  <select class="form-control" id="role">
+                    <option value="sponsor" data-i18n="sponsor">Sponsor</option>
+                    <option value="school" data-i18n="school">School</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <input type="password" class="form-control form-control-user" id="password" placeholder="Password (optional)">
+                </div>
+                <button type="submit" class="btn btn-primary btn-user btn-block" data-i18n="submit">Submit</button>
+              </form>
+              <hr>
+              <div class="text-center">
+                <a class="small" href="login.html" data-i18n="login">Login</a>
+              </div>
+              <div class="text-center mt-2">
+                <button class="btn btn-sm btn-outline-dark" id="langSw">SW</button>
+                <button class="btn btn-sm btn-outline-dark" id="langEn">EN</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="../js/app/api.js"></script>
+  <script src="../js/app/i18n.js"></script>
+  <script src="../js/app/auth.js"></script>
+  <script>
+    document.getElementById('langSw').onclick = ()=> I18N.setLocale('sw');
+    document.getElementById('langEn').onclick = ()=> I18N.setLocale('en');
+    document.getElementById('regForm').addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const role = document.getElementById('role').value;
+      const password = document.getElementById('password').value;
+      if (!name || (!email && !phone)) return alert('Name and email or phone required');
+      try {
+        await MHAuth.registerUser({ name, email, phone, role, password, locale: I18N.getLocale() });
+        alert('Registration submitted. Await admin approval.');
+        window.location.href = 'login.html';
+      } catch(err){ alert(err.message); }
+    });
+  </script>
+</body>
+</html>

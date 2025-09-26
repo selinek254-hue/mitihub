@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tree QR - MitiHub</title>
+  <link href="css/sb-admin-2.min.css" rel="stylesheet">
+  <style>
+    body{ background:#f8f9fc; }
+    .container{ max-width:720px; }
+    .badge-role{ text-transform:capitalize; }
+    .small{ font-size:.9rem; }
+  </style>
+</head>
+<body>
+  <div class="container py-4">
+    <div id="card" class="card shadow"><div class="card-body">
+      <h5 class="card-title">Tree Details</h5>
+      <div id="content">Loading...</div>
+    </div></div>
+  </div>
+  <script>
+    async function load(){
+      const params = new URLSearchParams(location.search);
+      const token = params.get('t') || params.get('token') || '';
+      if (!token){ document.getElementById('content').innerHTML = '<div class="alert alert-danger">Invalid QR.</div>'; return; }
+      try {
+        const base = location.pathname.split('/').slice(0,-1).join('/') + '/..';
+        const resp = await fetch(base + '/api/app.php?action=tree-qr&token=' + encodeURIComponent(token));
+        const data = await resp.json(); if (!data.success) throw new Error(data.error?.message||'Failed');
+        const t = data.data;
+        document.getElementById('content').innerHTML = `
+          <div class="row">
+            <div class="col-md-6">
+              <div><strong>Owner:</strong> ${esc(t.owner_name)} <span class="badge badge-info badge-role">${esc(t.owner_role)}</span></div>
+              <div><strong>Planted:</strong> ${esc(t.planted_date||'-')}</div>
+              <div><strong>Health:</strong> ${esc(t.health_status||'-')}</div>
+              <div><strong>Watering:</strong> ${esc(t.watering_schedule||t.species_watering||'-')}</div>
+              <div><strong>Independent after:</strong> ${t.independence_days!=null? esc(String(t.independence_days)+' days'): (t.species_independence!=null? esc(String(t.species_independence)+' days'):'-')}</div>
+            </div>
+            <div class="col-md-6">
+              <div><strong>Species:</strong> ${esc(t.common_name||'-')} <span class="small text-muted">${esc(t.scientific_name||'')}</span></div>
+              <div><strong>Soil:</strong> ${esc(t.growth_soil||t.soil||'-')}</div>
+              <div><strong>Light:</strong> ${esc(t.growth_light||t.light||'-')}</div>
+              <div><strong>Climate:</strong> ${esc(t.growth_climate||t.climate||'-')}</div>
+              <div class="small text-muted mt-2">Token: ${esc(t.qr_token)}</div>
+            </div>
+          </div>`;
+      } catch(e){ document.getElementById('content').innerHTML = '<div class="alert alert-danger">'+esc(e.message||'Error')+'</div>'; }
+    }
+    function esc(s){ return (''+(s||'')).replace(/[&<>"']/g, c=> ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[c])); }
+    load();
+  </script>
+</body>
+</html>

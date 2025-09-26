@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Monetization - MitiHub</title>
+  <link href="vendor/fontawesome-free/css/all.min.css" rel="stylesheet">
+  <link href="css/sb-admin-2.min.css" rel="stylesheet">
+</head>
+<body id="page-top">
+  <div id="wrapper">
+    <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
+      <a class="sidebar-brand d-flex align-items-center justify-content-center" href="index.html">
+        <div class="sidebar-brand-text mx-3">MitiHub</div>
+      </a>
+      <div class="sidebar-heading">Admin</div>
+      <li class="nav-item"><a class="nav-link" href="index.html">Dashboard</a></li>
+      <li class="nav-item"><a class="nav-link" href="#" onclick="loadAll()">Refresh</a></li>
+    </ul>
+
+    <div id="content-wrapper" class="d-flex flex-column">
+      <div id="content" class="p-3 p-md-4">
+        <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top shadow">
+          <ul class="navbar-nav ml-auto">
+            <li class="nav-item"><a class="nav-link" href="#" onclick="MHAuth.logout()">Logout</a></li>
+          </ul>
+        </nav>
+
+        <div class="container-fluid">
+          <div class="row">
+            <div class="col-xl-3 col-md-6 mb-4"><div class="card border-left-primary shadow h-100 py-2"><div class="card-body"><div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Subscriptions</div><div id="kpi-subs" class="h5 mb-0 font-weight-bold text-gray-800">-</div></div></div></div>
+            <div class="col-xl-3 col-md-6 mb-4"><div class="card border-left-success shadow h-100 py-2"><div class="card-body"><div class="text-xs font-weight-bold text-success text-uppercase mb-1">Active</div><div id="kpi-subs-active" class="h5 mb-0 font-weight-bold text-gray-800">-</div></div></div></div>
+            <div class="col-xl-3 col-md-6 mb-4"><div class="card border-left-info shadow h-100 py-2"><div class="card-body"><div class="text-xs font-weight-bold text-info text-uppercase mb-1">Trees</div><div id="kpi-trees" class="h5 mb-0 font-weight-bold text-gray-800">-</div></div></div></div>
+            <div class="col-xl-3 col-md-6 mb-4"><div class="card border-left-warning shadow h-100 py-2"><div class="card-body"><div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Health</div><div id="kpi-health-good" class="h5 mb-0 font-weight-bold text-gray-800">-</div></div></div></div>
+          </div>
+
+          <div class="row">
+            <div class="col-lg-4"><div class="card shadow mb-4"><div class="card-header py-3 d-flex align-items-center justify-content-between"><h6 class="m-0 font-weight-bold text-primary">Plans</h6><button class="btn btn-sm btn-primary" onclick="openPlanModal()">New</button></div><div class="card-body p-0"><div class="table-responsive"><table class="table table-striped mb-0"><thead><tr><th>Name</th><th>Price</th><th>Trial</th><th class="text-right pr-3">Actions</th></tr></thead><tbody id="tbl-plans"></tbody></table></div></div></div></div>
+            <div class="col-lg-4"><div class="card shadow mb-4"><div class="card-header py-3 d-flex align-items-center justify-content-between"><h6 class="m-0 font-weight-bold text-primary">Subscriptions</h6><a class="btn btn-sm btn-outline-secondary" href="../api/admin.php?action=subscriptions&format=csv">Export</a></div><div class="card-body p-0"><div class="table-responsive" style="max-height:360px;"><table class="table table-striped mb-0"><thead><tr><th>User</th><th>Plan</th><th>Status</th><th class="text-right pr-3">Actions</th></tr></thead><tbody id="tbl-subs"></tbody></table></div></div></div></div>
+            <div class="col-lg-4"><div class="card shadow mb-4"><div class="card-header py-3 d-flex align-items-center justify-content-between"><h6 class="m-0 font-weight-bold text-primary">Trees</h6><a class="btn btn-sm btn-outline-secondary" href="../api/admin.php?action=trees&format=csv">Export</a></div><div class="card-body p-0"><div class="table-responsive" style="max-height:360px;"><table class="table table-striped mb-0"><thead><tr><th>Owner</th><th>Species</th><th>Planted</th><th>Health</th></tr></thead><tbody id="tbl-trees"></tbody></table></div></div></div></div>
+          </div>
+        </div>
+      </div>
+      <footer class="sticky-footer bg-white"><div class="container my-auto"><div class="copyright text-center my-auto"><span>&copy; MitiHub</span></div></div></footer>
+    </div>
+  </div>
+
+  <div class="modal fade" id="planModal" tabindex="-1" role="dialog"><div class="modal-dialog" role="document"><div class="modal-content"><div class="modal-header"><h5 class="modal-title">Plan</h5><button class="close" data-dismiss="modal"><span>&times;</span></button></div><div class="modal-body"><div class="form-group"><label>Name</label><input id="plName" class="form-control"></div><div class="form-group"><label>Description</label><textarea id="plDesc" class="form-control"></textarea></div><div class="form-row"><div class="form-group col-md-4"><label>Price (cents)</label><input id="plPrice" type="number" min="0" class="form-control"></div><div class="form-group col-md-4"><label>Currency</label><input id="plCur" class="form-control" value="USD"></div><div class="form-group col-md-4"><label>Period</label><select id="plPer" class="form-control"><option value="monthly">Monthly</option><option value="yearly">Yearly</option></select></div></div><div class="form-row"><div class="form-group col-md-6"><label>Trial (days)</label><input id="plTrial" type="number" min="0" class="form-control" value="0"></div><div class="form-group col-md-6"><label>Applies To</label><select id="plApplies" class="form-control"><option value="both">Both</option><option value="sponsor">Sponsor</option><option value="school">School</option></select></div></div></div><div class="modal-footer"><button class="btn btn-secondary" data-dismiss="modal">Cancel</button><button class="btn btn-primary" onclick="savePlan()">Save</button></div></div></div></div>
+
+  <script src="vendor/jquery/jquery.min.js"></script>
+  <script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="vendor/jquery-easing/jquery.easing.min.js"></script>
+  <script src="js/sb-admin-2.min.js"></script>
+  <script src="../js/app/api.js"></script>
+  <script src="../js/app/auth.js"></script>
+  <script>
+    MHAuth.requireRole(['admin','super_admin']);
+
+    const S = { plans: [], subs: [], trees: [], rep: {} };
+
+    async function loadAll(){ await Promise.all([loadPlans(), loadSubs(), loadTrees(), loadReports()]); renderPlans(); renderSubs(); renderTrees(); renderKPIs(); }
+    async function loadPlans(){ try{ S.plans = await MHAPI.json('/admin.php?action=plans','GET'); }catch(e){ S.plans=[]; } }
+    async function loadSubs(){ try{ S.subs = await MHAPI.json('/admin.php?action=subscriptions','GET'); }catch(e){ S.subs=[]; } }
+    async function loadTrees(){ try{ S.trees = await MHAPI.json('/admin.php?action=trees','GET'); }catch(e){ S.trees=[]; } }
+    async function loadReports(){ try{ S.rep = await MHAPI.json('/admin.php?action=reports','GET'); }catch(e){ S.rep={}; } }
+
+    function renderKPIs(){ document.getElementById('kpi-subs').textContent = (S.rep.counts||{}).subscriptions_total ?? '-'; document.getElementById('kpi-subs-active').textContent = (S.rep.counts||{}).subscriptions_active ?? '-'; document.getElementById('kpi-trees').textContent = (S.rep.counts||{}).trees_total ?? '-'; const health = (S.rep.health_stats||[]).find(h=> String(h.health).toLowerCase()==='good'); document.getElementById('kpi-health-good').textContent = health ? health.count : '-'; }
+
+    function renderPlans(){ const rows = (S.plans||[]).map(p=> `<tr><td>${esc(p.name||'')}</td><td>${money((p.price_cents||0)/100)} / ${esc(p.period||'')}</td><td>${p.trial_days||0}d</td><td class="text-right pr-3"><button class="btn btn-sm btn-outline-secondary" onclick="editPlan(${p.id})"><i class="fas fa-edit"></i></button> <button class="btn btn-sm btn-outline-danger" onclick="delPlan(${p.id})"><i class="fas fa-trash"></i></button></td></tr>`).join(''); document.getElementById('tbl-plans').innerHTML = rows || '<tr><td colspan="4" class="text-center p-3">No plans</td></tr>'; }
+    function openPlanModal(){ $('#planModal').modal('show'); setVal('plName',''); setVal('plDesc',''); setVal('plPrice',''); setVal('plCur','USD'); setVal('plPer','monthly'); setVal('plTrial','0'); setVal('plApplies','both'); }
+    async function savePlan(){ const payload = { name: val('plName'), description: val('plDesc'), price_cents: parseInt(val('plPrice')||'0',10)||0, currency: val('plCur'), period: val('plPer'), trial_days: parseInt(val('plTrial')||'0',10)||0, applies_to: val('plApplies') }; if (!payload.name) return alert('Name required'); await MHAPI.json('/admin.php?action=plans','POST', payload); $('#planModal').modal('hide'); await loadPlans(); renderPlans(); }
+    function editPlan(id){ alert('Editing plan '+id+' not yet implemented'); }
+    async function delPlan(id){ if (!confirm('Delete this plan?')) return; try{ await MHAPI.request('/admin.php?action=plans&id='+id, { method:'DELETE' }).then(r=>r.json()); await loadPlans(); renderPlans(); }catch(e){ alert('Cannot delete plan in use'); } }
+
+    function renderSubs(){ const rows = (S.subs||[]).map(s=> `<tr><td>${esc(s.user_name||'')} <span class="badge badge-light">${esc(s.user_role||'')}</span></td><td>${esc(s.plan_name||'')}</td><td><span class="badge badge-${s.status==='active'?'success':(s.status==='trialing'?'info':'secondary')}">${esc(s.status||'')}</span></td><td class="text-right pr-3"><button class="btn btn-sm btn-outline-success" onclick="actSub(${s.id},'activate')">Activate</button> <button class="btn btn-sm btn-outline-danger" onclick="actSub(${s.id},'cancel')">Cancel</button></td></tr>`).join(''); document.getElementById('tbl-subs').innerHTML = rows || '<tr><td colspan="4" class="text-center p-3">No subscriptions</td></tr>'; }
+    async function actSub(id, action){ try{ await MHAPI.json('/admin.php?action=subscriptions','PATCH', { id, action }); await loadSubs(); renderSubs(); } catch(e){ alert(e.message||'Failed'); } }
+
+    function renderTrees(){ const rows = (S.trees||[]).map(t=> `<tr><td>${esc(t.owner_name||'')}</td><td>${esc(t.species_name||'')}</td><td>${esc(t.planted_date||'')}</td><td>${esc(t.health_status||'')}</td></tr>`).join(''); document.getElementById('tbl-trees').innerHTML = rows || '<tr><td colspan="4" class="text-center p-3">No trees</td></tr>'; }
+
+    function esc(s){ return (''+(s||'')).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[c])); }
+    function val(id){ return (document.getElementById(id)||{}).value?.trim?.() || ''; }
+    function setVal(id, v){ const el=document.getElementById(id); if (el) el.value=v; }
+    function money(n){ if (n==null) return '-'; return new Intl.NumberFormat(undefined,{style:'currency',currency:'USD'}).format(n); }
+
+    (function(){ loadAll(); })();
+  </script>
+</body>
+</html>

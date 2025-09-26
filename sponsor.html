@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MitiHub - Sponsor</title>
+  <link href="vendor/fontawesome-free/css/all.min.css" rel="stylesheet">
+  <link href="css/sb-admin-2.min.css" rel="stylesheet">
+  <style>
+    .tab-pane{ display:none; }
+    .tab-pane.active{ display:block; }
+    .small-muted{ font-size:.85rem; color:#6c757d; }
+    .nowrap{ white-space:nowrap; }
+  </style>
+</head>
+<body id="page-top">
+  <div id="wrapper">
+    <!-- Sidebar -->
+    <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
+      <a class="sidebar-brand d-flex align-items-center justify-content-center" href="#" onclick="App.show('roi')">
+        <div class="sidebar-brand-text mx-3">MitiHub</div>
+      </a>
+      <div class="sidebar-heading">Menu</div>
+      <ul id="roleMenu" class="pl-3"></ul>
+    </ul>
+
+    <!-- Content Wrapper -->
+    <div id="content-wrapper" class="d-flex flex-column">
+      <div id="content" class="p-3 p-md-4">
+        <!-- Topbar -->
+        <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top shadow">
+          <button id="sidebarToggleTop" class="btn btn-link d-md-none rounded-circle mr-3"><i class="fa fa-bars"></i></button>
+          <ul class="navbar-nav ml-auto">
+            <li class="nav-item dropdown no-arrow">
+              <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                <span id="topUser" class="mr-2 d-none d-lg-inline text-gray-600 small">Sponsor</span>
+                <img class="img-profile rounded-circle" src="img/undraw_profile.svg">
+              </a>
+              <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in" aria-labelledby="userDropdown">
+                <a class="dropdown-item" href="#" onclick="MHAuth.logout()"><i class="fas fa-sign-out-alt fa-sm fa-fw mr-2 text-gray-400"></i>Logout</a>
+              </div>
+            </li>
+          </ul>
+        </nav>
+
+        <!-- Main Container -->
+        <div class="container-fluid">
+          <!-- ROI Tab -->
+          <div id="tab-roi" class="tab-pane active">
+            <div class="d-sm-flex align-items-center justify-content-between mb-4">
+              <h1 class="h3 mb-0 text-gray-800">ROI Dashboard</h1>
+              <div>
+                <button class="btn btn-sm btn-primary" onclick="App.openCampaignModal()"><i class="fas fa-plus"></i> New Campaign</button>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-xl-3 col-md-6 mb-4"><div class="card border-left-primary shadow h-100 py-2"><div class="card-body"><div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Impressions</div><div id="kpi-impressions" class="h5 mb-0 font-weight-bold text-gray-800">-</div></div></div></div>
+              <div class="col-xl-3 col-md-6 mb-4"><div class="card border-left-success shadow h-100 py-2"><div class="card-body"><div class="text-xs font-weight-bold text-success text-uppercase mb-1">Clicks</div><div id="kpi-clicks" class="h5 mb-0 font-weight-bold text-gray-800">-</div></div></div></div>
+              <div class="col-xl-3 col-md-6 mb-4"><div class="card border-left-info shadow h-100 py-2"><div class="card-body"><div class="text-xs font-weight-bold text-info text-uppercase mb-1">Conversions</div><div id="kpi-conv" class="h5 mb-0 font-weight-bold text-gray-800">-</div></div></div></div>
+              <div class="col-xl-3 col-md-6 mb-4"><div class="card border-left-warning shadow h-100 py-2"><div class="card-body"><div class="text-xs font-weight-bold text-warning text-uppercase mb-1">CTR</div><div id="kpi-ctr" class="h5 mb-0 font-weight-bold text-gray-800">-</div><div class="small-muted">Clicks / Impressions</div></div></div></div>
+            </div>
+
+            <div class="row">
+              <div class="col-lg-7">
+                <div class="card shadow mb-4">
+                  <div class="card-header py-3 d-flex align-items-center justify-content-between">
+                    <h6 class="m-0 font-weight-bold text-primary">My Campaigns</h6>
+                    <div class="small-muted">Submitted campaigns require admin approval</div>
+                  </div>
+                  <div class="card-body p-0">
+                    <div class="table-responsive">
+                      <table class="table table-striped mb-0">
+                        <thead><tr><th>Name</th><th>Status</th><th>Budget</th><th>Dates</th><th class="text-right pr-3">Actions</th></tr></thead>
+                        <tbody id="tbl-campaigns"></tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-lg-5">
+                <div class="card shadow mb-4">
+                  <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Revenue Alerts</h6></div>
+                  <div class="card-body">
+                    <ul id="list-alerts" class="mb-0"></ul>
+                  </div>
+                </div>
+                <div class="card shadow mb-4">
+                  <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Top Performing</h6></div>
+                  <div class="card-body p-0">
+                    <div class="table-responsive">
+                      <table class="table table-striped mb-0">
+                        <thead><tr><th>Campaign</th><th class="text-right pr-3">CTR</th></tr></thead>
+                        <tbody id="tbl-top"></tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Billing Tab -->
+          <div id="tab-billing" class="tab-pane">
+            <div class="d-sm-flex align-items-center justify-content-between mb-4">
+              <h1 class="h3 mb-0 text-gray-800">Billing & Payments</h1>
+              <div>
+                <button class="btn btn-sm btn-outline-secondary" onclick="App.exportFinanceCSV()"><i class="fas fa-file-csv"></i> Export</button>
+              </div>
+            </div>
+            <div class="card shadow mb-4">
+              <div class="card-body p-0">
+                <div class="table-responsive">
+                  <table class="table table-striped mb-0">
+                    <thead><tr><th>Date</th><th>Invoice</th><th>Amount</th><th>Status</th><th class="text-right pr-3">Actions</th></tr></thead>
+                    <tbody id="tbl-invoices"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Campaigns Tab (Self-service creation) -->
+          <div id="tab-campaigns" class="tab-pane">
+            <div class="d-sm-flex align-items-center justify-content-between mb-4">
+              <h1 class="h3 mb-0 text-gray-800">Create Campaign</h1>
+            </div>
+            <div class="card shadow mb-4">
+              <div class="card-body">
+                <div class="form-row">
+                  <div class="form-group col-md-4"><label>Name</label><input id="cmpName" class="form-control" placeholder="Earth Week"></div>
+                  <div class="form-group col-md-4"><label>Budget (USD)</label><input id="cmpBudget" type="number" min="0" step="0.01" class="form-control" placeholder="5000"></div>
+                  <div class="form-group col-md-2"><label>Start</label><input id="cmpStart" type="date" class="form-control"></div>
+                  <div class="form-group col-md-2"><label>End</label><input id="cmpEnd" type="date" class="form-control"></div>
+                </div>
+                <div class="form-group"><label>Creatives (URL)</label><input id="cmpCreative" class="form-control" placeholder="https://..."></div>
+                <button class="btn btn-primary" onclick="App.submitCampaign()"><i class="fas fa-paper-plane"></i> Submit for Approval</button>
+                <div class="small-muted mt-2">An admin will review and approve before going live.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- End Main Container -->
+      </div>
+
+      <!-- Footer -->
+      <footer class="sticky-footer bg-white">
+        <div class="container my-auto">
+          <div class="copyright text-center my-auto">
+            <span>&copy; MitiHub</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="vendor/jquery/jquery.min.js"></script>
+  <script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="vendor/jquery-easing/jquery.easing.min.js"></script>
+  <script src="vendor/chart.js/Chart.min.js"></script>
+  <script src="js/sb-admin-2.min.js"></script>
+  <script src="../js/app/api.js"></script>
+  <script src="../js/app/i18n.js"></script>
+  <script src="../js/app/auth.js"></script>
+  <script>
+    MHAuth.requireRole(['sponsor']);
+    MHAuth.buildMenu(document.getElementById('roleMenu'));
+
+    // Augment sidebar for sponsor monetization
+    (function augmentSidebar(){
+      const m = document.getElementById('roleMenu');
+      const add = (href, label) => { const li = document.createElement('li'); li.className = 'nav-item'; li.innerHTML = `<a class="nav-link" href="#" onclick="App.show('${href}')">${label}</a>`; m.appendChild(li); };
+      add('roi', 'ROI Dashboard');
+      add('campaigns', 'Create Campaign');
+      add('billing', 'Billing & Payments');
+    })();
+
+    const App = (()=>{
+      const state = { campaigns: [], invoices: [] };
+
+      function show(tab){
+        for (const el of document.querySelectorAll('.tab-pane')) el.classList.remove('active');
+        const map = { roi:'#tab-roi', billing:'#tab-billing', campaigns:'#tab-campaigns' };
+        (document.querySelector(map[tab]||'#tab-roi')||document.querySelector('#tab-roi')).classList.add('active');
+      }
+
+      // Campaigns
+      async function loadCampaigns(){
+        try { state.campaigns = await MHAPI.json('/admin.php?action=list_campaigns','GET'); } catch(e){ state.campaigns = []; }
+        renderCampaigns(); renderROI(); renderTop(); renderAlerts();
+      }
+      function renderCampaigns(){
+        const rows = (state.campaigns||[]).map(c=>`<tr>
+          <td>${esc(c.name||'')}</td>
+          <td><span class="badge badge-${statusClass(c.status)}">${esc(c.status||'')}</span></td>
+          <td>${money(c.budget||0)}</td>
+          <td class="nowrap">${esc(c.start||'')} - ${esc(c.end||'')}</td>
+          <td class="text-right pr-3"><button class="btn btn-sm btn-outline-secondary" onclick="App.editCampaign(${c.id})"><i class="fas fa-edit"></i></button></td>
+        </tr>`).join('');
+        setHTML('tbl-campaigns', rows || '<tr><td colspan="5" class="text-center p-3">No campaigns</td></tr>');
+      }
+      function statusClass(s){ return s==='approved'?'success':(s==='rejected'?'secondary':(s==='live'?'primary':'warning')); }
+      function renderROI(){
+        const sum = k => (state.campaigns||[]).reduce((t,c)=> t + (Number(c[k])||0), 0);
+        const imp = sum('impressions'), clk = sum('clicks'), conv = sum('conversions');
+        set('kpi-impressions', fmt(imp));
+        set('kpi-clicks', fmt(clk));
+        set('kpi-conv', fmt(conv));
+        const ctr = imp>0 ? (clk/imp)*100 : 0; set('kpi-ctr', ctr? ctr.toFixed(2)+'%':'-');
+      }
+      function renderTop(){
+        const data = (state.campaigns||[]).map(c=>({ name:c.name, ctr: (Number(c.impressions)||0) ? (Number(c.clicks)||0)/(Number(c.impressions)||0) : 0 }));
+        data.sort((a,b)=> b.ctr - a.ctr);
+        const rows = data.slice(0,5).map(x=> `<tr><td>${esc(x.name||'')}</td><td class="text-right pr-3">${(x.ctr*100).toFixed(2)}%</td></tr>`).join('');
+        setHTML('tbl-top', rows || '<tr><td colspan="2" class="text-center p-3">No data</td></tr>');
+      }
+      function renderAlerts(){
+        const alerts = [];
+        // Campaign deadlines: ending within 7 days
+        const now = new Date();
+        (state.campaigns||[]).forEach(c=>{
+          if (!c.end) return; const d = new Date(c.end); const diff = (d-now)/(1000*60*60*24);
+          if (diff >=0 && diff <= 7) alerts.push(`<li><span class="text-warning">Campaign ending soon:</span> ${esc(c.name)} (${Math.ceil(diff)}d)</li>`);
+          if (c.status==='rejected') alerts.push(`<li><span class="text-danger">Campaign rejected:</span> ${esc(c.name)}</li>`);
+          if (c.status==='submitted') alerts.push(`<li><span class="text-info">Pending approval:</span> ${esc(c.name)}</li>`);
+        });
+        // Payment failures added after invoices load
+        const box = document.getElementById('list-alerts'); box.setAttribute('data-base', alerts.join(''));
+        setHTML('list-alerts', alerts.join('') || '<li>No alerts</li>');
+      }
+
+      async function submitCampaign(){
+        const payload = {
+          name: val('cmpName'),
+          budget: parseFloat(val('cmpBudget')||'0')||0,
+          start: val('cmpStart')||null,
+          end: val('cmpEnd')||null,
+          creatives: [val('cmpCreative')].filter(Boolean)
+        };
+        if (!payload.name || !payload.budget) return alert('Name and budget are required');
+        try { await MHAPI.json('/admin.php?action=create_campaign','POST', payload); alert('Submitted for approval'); show('roi'); await loadCampaigns(); }
+        catch(e){ alert(e.message||'Failed'); }
+      }
+      function editCampaign(id){ alert('Edit form will be implemented (id='+id+')'); }
+
+      // Billing
+      async function loadInvoices(){
+        try { state.invoices = await MHAPI.json('/admin.php?action=invoices','GET'); } catch(e){ state.invoices = []; }
+        const rows = (state.invoices||[]).map(i=> `<tr><td>${esc(i.created_at||'')}</td><td>${esc(i.provider_invoice_id||i.id||'')}</td><td>${money(i.amount||0)}</td><td>${statusPill(i.status)}</td><td class="text-right pr-3"><a class="btn btn-sm btn-outline-primary" target="_blank" href="${esc(i.hosted_invoice_url||'#')}"><i class="fas fa-receipt"></i></a></td></tr>`).join('');
+        setHTML('tbl-invoices', rows || '<tr><td colspan="5" class="text-center p-3">No invoices</td></tr>');
+        renderPaymentAlerts();
+      }
+      function statusPill(s){ const c = s==='paid'?'success':(s==='open'?'warning':(s==='uncollectible' || s==='void' ? 'secondary':'danger')); return `<span class="badge badge-${c}">${esc(s||'')}</span>`; }
+      function renderPaymentAlerts(){
+        const failed = (state.invoices||[]).filter(i=> String(i.status).toLowerCase()==='failed');
+        if (failed.length){
+          const base = document.getElementById('list-alerts').getAttribute('data-base')||'';
+          const items = failed.map(i=> `<li><span class="text-danger">Failed payment:</span> ${esc(i.provider_invoice_id||i.id||'')} ${money(i.amount||0)}</li>`).join('');
+          setHTML('list-alerts', base + items);
+        }
+      }
+
+      // Utilities
+      function set(id, text){ const el=document.getElementById(id); if (el) el.textContent = text==null?'-':text; }
+      function setHTML(id, html){ const el=document.getElementById(id); if (el) el.innerHTML = html; }
+      function val(id){ return (document.getElementById(id)||{}).value?.trim?.() || ''; }
+      function esc(s){ return (''+(s||'')).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[c])); }
+      function money(n){ if (n==null) return '-'; return new Intl.NumberFormat(undefined,{style:'currency',currency:'USD'}).format(n); }
+      function fmt(n){ if (n==null) return '-'; return new Intl.NumberFormat().format(n); }
+
+      function exportFinanceCSV(){ alert('Finance export for sponsors will be implemented.'); }
+
+      // Public API
+      return { show, loadCampaigns, submitCampaign, editCampaign, loadInvoices, exportFinanceCSV, openCampaignModal: ()=>show('campaigns') };
+    })();
+
+    // Bootstrap
+    (function(){
+      document.getElementById('topUser').textContent = (MHAuth.currentUser()||{}).email || 'Sponsor';
+      App.show('roi');
+      App.loadCampaigns();
+      App.loadInvoices();
+    })();
+  </script>
+</body>
+</html>

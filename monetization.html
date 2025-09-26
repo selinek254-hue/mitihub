@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MitiHub - Monetization</title>
+  <link href="vendor/fontawesome-free/css/all.min.css" rel="stylesheet">
+  <link href="css/sb-admin-2.min.css" rel="stylesheet">
+  <style>
+    .plan-card{ border:1px solid #e3e6f0; border-radius:.35rem; }
+    .plan-card .price{ font-size:1.6rem; font-weight:700; }
+    .qr{ font-family:monospace; font-size:.85rem; }
+    .tab-pane{ display:none; }
+    .tab-pane.active{ display:block; }
+  </style>
+</head>
+<body id="page-top">
+  <div id="wrapper">
+    <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
+      <a class="sidebar-brand d-flex align-items-center justify-content-center" href="#" onclick="App.show('plans')">
+        <div class="sidebar-brand-text mx-3">MitiHub</div>
+      </a>
+      <div class="sidebar-heading">Menu</div>
+      <ul id="roleMenu" class="pl-3"></ul>
+    </ul>
+
+    <div id="content-wrapper" class="d-flex flex-column">
+      <div id="content" class="p-3 p-md-4">
+        <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top shadow">
+          <button id="sidebarToggleTop" class="btn btn-link d-md-none rounded-circle mr-3"><i class="fa fa-bars"></i></button>
+          <ul class="navbar-nav ml-auto">
+            <li class="nav-item dropdown no-arrow">
+              <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                <span id="topUser" class="mr-2 d-none d-lg-inline text-gray-600 small">User</span>
+                <img class="img-profile rounded-circle" src="img/undraw_profile.svg">
+              </a>
+              <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in" aria-labelledby="userDropdown">
+                <a class="dropdown-item" href="#" onclick="MHAuth.logout()"><i class="fas fa-sign-out-alt fa-sm fa-fw mr-2 text-gray-400"></i>Logout</a>
+              </div>
+            </li>
+          </ul>
+        </nav>
+
+        <div class="container-fluid">
+          <div class="d-sm-flex align-items-center justify-content-between mb-4">
+            <h1 class="h3 mb-0 text-gray-800">Monetization</h1>
+            <div>
+              <button class="btn btn-sm btn-outline-secondary" onclick="App.show('trees')"><i class="fas fa-tree"></i> My Trees</button>
+            </div>
+          </div>
+
+          <ul class="nav nav-tabs mb-3">
+            <li class="nav-item"><a class="nav-link active" href="#" onclick="App.show('plans')">Plans</a></li>
+            <li class="nav-item"><a class="nav-link" href="#" onclick="App.show('subscription')">My Subscription</a></li>
+            <li class="nav-item"><a class="nav-link" href="#" onclick="App.show('trees')">Trees</a></li>
+          </ul>
+
+          <div id="tab-plans" class="tab-pane active">
+            <div id="plansRow" class="row"></div>
+          </div>
+
+          <div id="tab-subscription" class="tab-pane">
+            <div class="card shadow mb-4">
+              <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Current Subscription</h6></div>
+              <div class="card-body" id="subBody">Loading...</div>
+            </div>
+          </div>
+
+          <div id="tab-trees" class="tab-pane">
+            <div class="card shadow mb-4">
+              <div class="card-header py-3 d-flex align-items-center justify-content-between">
+                <h6 class="m-0 font-weight-bold text-primary">My Trees</h6>
+                <button class="btn btn-sm btn-primary" onclick="App.openAddTree()"><i class="fas fa-plus"></i> Add Tree</button>
+              </div>
+              <div class="card-body p-0">
+                <div class="table-responsive">
+                  <table class="table table-striped mb-0">
+                    <thead><tr><th>QR</th><th>Planted</th><th>Species</th><th>Health</th><th>Watering</th><th>Independence</th></tr></thead>
+                    <tbody id="tblTrees"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <footer class="sticky-footer bg-white"><div class="container my-auto"><div class="copyright text-center my-auto"><span>&copy; MitiHub</span></div></div></footer>
+    </div>
+  </div>
+
+  <div class="modal" tabindex="-1" role="dialog" id="addTreeModal">
+    <div class="modal-dialog" role="document"><div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">Add Tree</h5><button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button></div>
+      <div class="modal-body">
+        <div class="form-row">
+          <div class="form-group col-md-4"><label>Planted Date</label><input id="tPlanted" type="date" class="form-control"></div>
+          <div class="form-group col-md-8"><label>Species</label><select id="tSpecies" class="form-control"></select></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group col-md-6"><label>Health</label><input id="tHealth" class="form-control" placeholder="Healthy"></div>
+          <div class="form-group col-md-6"><label>Watering schedule</label><input id="tWater" class="form-control" placeholder="2x/week"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group col-md-4"><label>Independence (days)</label><input id="tIndDays" type="number" class="form-control" min="0"></div>
+          <div class="form-group col-md-8"><label>Notes</label><input id="tSoil" class="form-control" placeholder="Soil/Light/Climate notes"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" onclick="App.saveTree()">Save</button>
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+      </div>
+    </div></div>
+  </div>
+
+  <script src="vendor/jquery/jquery.min.js"></script>
+  <script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="vendor/jquery-easing/jquery.easing.min.js"></script>
+  <script src="js/sb-admin-2.min.js"></script>
+  <script src="../js/app/api.js"></script>
+  <script src="../js/app/i18n.js"></script>
+  <script src="../js/app/auth.js"></script>
+  <script>
+    (function(){
+      const user = MHAuth.currentUser();
+      if (!user) { window.location.href = 'login.html'; return; }
+      document.getElementById('topUser').textContent = user.email || user.role;
+      MHAuth.buildMenu(document.getElementById('roleMenu'));
+    })();
+
+    const App = (()=>{
+      const state = { plans: [], sub: null, trees: [], species: [] };
+
+      function show(which){
+        for (const el of document.querySelectorAll('.tab-pane')) el.classList.remove('active');
+        const map = { plans:'#tab-plans', subscription:'#tab-subscription', trees:'#tab-trees' };
+        (document.querySelector(map[which]||'#tab-plans')).classList.add('active');
+      }
+
+      async function load(){ await Promise.all([loadPlans(), loadSub(), loadSpecies(), loadTrees()]); renderPlans(); renderSub(); renderTrees(); }
+
+      async function loadPlans(){ try { state.plans = await MHAPI.json('/app.php?action=plans', 'GET'); } catch(e){ state.plans = []; } }
+      async function loadSub(){ try { state.sub = await MHAPI.json('/app.php?action=my-subscription', 'GET'); } catch(e){ state.sub = null; } }
+      async function loadSpecies(){ try { state.species = await MHAPI.json('/admin.php?action=species', 'GET'); } catch(e){ state.species = []; } }
+      async function loadTrees(){ try { state.trees = await MHAPI.json('/app.php?action=my-trees', 'GET'); } catch(e){ state.trees = []; } }
+
+      function renderPlans(){
+        const row = document.getElementById('plansRow');
+        row.innerHTML = (state.plans||[]).map(p=> `
+          <div class="col-md-4 mb-3">
+            <div class="card plan-card shadow-sm h-100">
+              <div class="card-body d-flex flex-column">
+                <h5 class="card-title">${esc(p.name)}</h5>
+                <div class="price mb-2">${money(p.price_cents/100)} <small class="text-muted">/${p.period==='yearly'?'year':'month'}</small></div>
+                ${p.trial_days>0?`<div class="mb-2"><span class="badge badge-info">Free trial: ${p.trial_days} days</span></div>`:''}
+                <div class="mb-3 small text-muted">${esc(p.description||'')}</div>
+                <button class="btn btn-primary mt-auto" onclick="App.subscribe(${p.id})">${p.trial_days>0?'Start Trial':'Subscribe'}</button>
+              </div>
+            </div>
+          </div>`).join('') || '<div class="col"><div class="alert alert-secondary">No plans available</div></div>';
+      }
+
+      async function subscribe(planId){
+        try { await MHAPI.json('/app.php?action=subscribe', 'POST', { plan_id: planId }); alert('Subscription updated'); await loadSub(); show('subscription'); renderSub(); }
+        catch(e){ alert(e.message || 'Failed'); }
+      }
+
+      function renderSub(){
+        const el = document.getElementById('subBody');
+        if (!state.sub) { el.innerHTML = '<div class="alert alert-warning">No active subscription.</div>'; return; }
+        const s = state.sub;
+        el.innerHTML = `
+          <div class="row">
+            <div class="col-md-6">
+              <div><strong>Plan:</strong> ${esc(s.plan_name)}</div>
+              <div><strong>Status:</strong> <span class="badge badge-${s.status==='active'?'success':(s.status==='trialing'?'info':'secondary')}">${esc(s.status)}</span></div>
+              <div><strong>Trial ends:</strong> ${esc(s.trial_end||'-')}</div>
+              <div><strong>Period ends:</strong> ${esc(s.current_period_end||'-')}</div>
+            </div>
+            <div class="col-md-6">
+              <div><strong>Billing:</strong> ${money((s.price_cents||0)/100)} / ${esc(s.period)}</div>
+              <div class="small text-muted">Currency: ${esc(s.currency||'USD')}</div>
+            </div>
+          </div>`;
+      }
+
+      function openAddTree(){
+        const sel = document.getElementById('tSpecies');
+        sel.innerHTML = '<option value="">—</option>' + (state.species||[]).map(s=> `<option value="${s.id}">${esc(s.common_name)}</option>`).join('');
+        $('#addTreeModal').modal('show');
+      }
+      async function saveTree(){
+        const payload = {
+          planted_date: val('tPlanted')||null,
+          species_id: num(val('tSpecies'))||null,
+          health_status: val('tHealth')||'',
+          watering_schedule: val('tWater')||'',
+          independence_days: num(val('tIndDays'))||null,
+          growth_soil: val('tSoil')||''
+        };
+        try { const res = await MHAPI.json('/app.php?action=add-tree', 'POST', payload); $('#addTreeModal').modal('hide'); alert('Tree added. QR: '+res.qr_token); await loadTrees(); renderTrees(); }
+        catch(e){ alert(e.message || 'Failed'); }
+      }
+      function renderTrees(){
+        const base = location.pathname.split('/').slice(0,-1).join('/');
+        const rows = (state.trees||[]).map(t=> {
+          const token = esc(t.qr_token||'');
+          const url = base + '/qr.html?t=' + encodeURIComponent(t.qr_token||'');
+          const img = t.qr_token ? `<a href="${url}" target="_blank" title="Open QR details"><img alt="QR" style="width:64px;height:64px" src="https://api.qrserver.com/v1/create-qr-code/?size=128x128&data=${encodeURIComponent(url)}"></a>` : '';
+          return `<tr><td class="qr">${img}<div class="small text-muted">${token}</div></td><td>${esc(t.planted_date||'')}</td><td>${esc(t.species_name||'')}</td><td>${esc(t.health_status||'')}</td><td>${esc(t.watering_schedule||'')}</td><td>${t.independence_days!=null?esc(String(t.independence_days)+'d'):'-'}</td></tr>`;
+        }).join('');
+        document.getElementById('tblTrees').innerHTML = rows || '<tr><td colspan="6" class="text-center p-3">No trees yet</td></tr>';
+      }
+
+      function esc(s){ return (''+(s||'')).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[c])); }
+      function val(id){ return (document.getElementById(id)||{}).value?.trim?.() || ''; }
+      function num(s){ const n = parseInt(s,10); return isNaN(n)?null:n; }
+      function money(n){ if (n==null) return '-'; return new Intl.NumberFormat(undefined,{style:'currency',currency:'USD'}).format(n); }
+
+      return { show, load, subscribe, openAddTree, saveTree };
+    })();
+
+    (function(){ App.show('plans'); App.load(); })();
+  </script>
+</body>
+</html>

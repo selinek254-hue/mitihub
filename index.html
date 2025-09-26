@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <title>MitiHub • Admin Console</title>
+  <link href="vendor/fontawesome-free/css/all.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css?family=Nunito:200,300,400,600,700,800,900" rel="stylesheet">
+  <link href="css/sb-admin-2.min.css" rel="stylesheet">
+  <style>
+    .pointer{ cursor:pointer; }
+    .tab-pane{ display:none; }
+    .tab-pane.active{ display:block; }
+    .w-120{ width:120px; }
+    .nowrap{ white-space:nowrap; }
+    .small-muted{ font-size: .8rem; color:#6c757d; }
+    .badge-dot{ display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; }
+    .badge-dot.red{ background:#e74a3b; }
+    .badge-dot.blue{ background:#4e73df; }
+    /* Environmental theme preset */
+    body[data-theme='environmental'] .bg-gradient-primary{ background-color:#1f8a5b; background-image:linear-gradient(180deg,#2ecc71 10%,#1f8a5b 100%); }
+    body[data-theme='environmental'] .sidebar .sidebar-brand .sidebar-brand-text{ color:#e8fff4; }
+    /* Toasts */
+    .toast-wrap{ position:fixed; right:1rem; bottom:1rem; z-index:1080; }
+    .toast-item{ min-width:280px; margin-top:.5rem; box-shadow:0 0.5rem 1rem rgba(0,0,0,.15); background:#fff; border-radius:.25rem; }
+    .toast-item .toast-body{ padding:.75rem 1rem; }
+    .toast-success{ border-left:4px solid #1cc88a; }
+    .toast-error{ border-left:4px solid #e74a3b; }
+    .toast-info{ border-left:4px solid #4e73df; }
+  </style>
+</head>
+<body id="page-top">
+<div id="wrapper">
+  <!-- Sidebar -->
+  <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
+    <a class="sidebar-brand d-flex align-items-center justify-content-center" href="#" onclick="App.show('dash')">
+      <img id="tenantLogo" class="img-fluid" style="max-height:28px;display:none;margin-right:6px;" alt="Logo">
+      <div class="sidebar-brand-icon rotate-n-15"><i class="fas fa-seedling"></i></div>
+      <div class="sidebar-brand-text mx-3" id="tenantName">MitiHub</div>
+    </a>
+    <hr class="sidebar-divider my-0">
+
+    <li class="nav-item"><a class="nav-link" href="#" onclick="App.show('dash')"><i class="fas fa-fw fa-tachometer-alt"></i><span>Dashboard</span></a></li>
+    <li class="nav-item"><a class="nav-link" href="admin-approvals.html"><i class="fas fa-fw fa-user-check"></i><span>Approvals</span></a></li>
+    <li class="nav-item"><a class="nav-link" href="#" onclick="App.show('users')"><i class="fas fa-fw fa-users"></i><span>Users</span></a></li>
+    <li class="nav-item"><a class="nav-link" href="#" onclick="App.show('permissions')"><i class="fas fa-fw fa-user-shield"></i><span>Permissions</span></a></li>
+    <li class="nav-item"><a class="nav-link" href="#" onclick="App.show('monetization')"><i class="fas fa-fw fa-layer-group"></i><span>Monetization</span></a></li>
+    <li class="nav-item"><a class="nav-link" href="#" onclick="App.show('revenue')"><i class="fas fa-fw fa-chart-line"></i><span>Revenue</span></a></li>
+    <li class="nav-item"><a class="nav-link" href="#" onclick="App.show('reports')"><i class="fas fa-fw fa-chart-bar"></i><span>Reports</span></a></li>
+    <li class="nav-item"><a class="nav-link" href="#" onclick="App.show('ann')"><i class="fas fa-fw fa-bullhorn"></i><span>Announcements</span></a></li>
+    <li class="nav-item"><a class="nav-link" href="#" onclick="App.show('gamification')"><i class="fas fa-fw fa-award"></i><span>Gamification</span></a></li>
+    <li class="nav-item"><a class="nav-link" href="#" onclick="App.show('qr')"><i class="fas fa-fw fa-qrcode"></i><span>QR Codes</span></a></li>
+    <li class="nav-item"><a class="nav-link" href="#" onclick="App.show('security')"><i class="fas fa-fw fa-shield-alt"></i><span>Security & Compliance</span></a></li>
+    <li class="nav-item"><a class="nav-link" href="#" onclick="App.show('settings')"><i class="fas fa-fw fa-cogs"></i><span>Settings</span></a></li>
+
+    <hr class="sidebar-divider d-none d-md-block">
+    <div class="text-center d-none d-md-inline"><button class="rounded-circle border-0" id="sidebarToggle"></button></div>
+  </ul>
+  <!-- End Sidebar -->
+
+  <!-- Content Wrapper -->
+  <div id="content-wrapper" class="d-flex flex-column">
+    <div id="content">
+      <!-- Topbar -->
+      <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top shadow">
+        <button id="sidebarToggleTop" class="btn btn-link d-md-none rounded-circle mr-3"><i class="fa fa-bars"></i></button>
+        <ul class="navbar-nav ml-auto">
+          <li class="nav-item dropdown no-arrow mx-1">
+            <a class="nav-link dropdown-toggle" href="#" id="notifDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+              <i class="fas fa-bell fa-fw"></i>
+              <span id="notifBadge" class="badge badge-danger badge-counter" style="display:none;">0</span>
+            </a>
+            <div class="dropdown-list dropdown-menu dropdown-menu-right shadow animated--grow-in" aria-labelledby="notifDropdown" style="max-height:360px; overflow:auto;">
+              <h6 class="dropdown-header">Notifications</h6>
+              <div id="notifMenu">
+                <a class="dropdown-item text-center small text-gray-500" href="#">No notifications</a>
+              </div>
+              <div class="dropdown-divider"></div>
+              <a class="dropdown-item text-center small text-primary" href="#" onclick="App.markAllRead()">Mark all as read</a>
+            </div>
+          </li>
+          <li class="nav-item dropdown no-arrow">
+            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+              <span id="topUser" class="mr-2 d-none d-lg-inline text-gray-600 small">User</span>
+              <img class="img-profile rounded-circle" src="img/undraw_profile.svg">
+            </a>
+            <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in" aria-labelledby="userDropdown">
+              <a class="dropdown-item" href="#" onclick="App.logout()"><i class="fas fa-sign-out-alt fa-sm fa-fw mr-2 text-gray-400"></i>Logout</a>
+            </div>
+          </li>
+        </ul>
+      </nav>
+      <!-- End Topbar -->
+
+      <!-- Main Container -->
+      <div class="container-fluid">
+        <!-- Dashboard Tab -->
+        <div id="tab-dash" class="tab-pane active">
+          <div class="d-sm-flex align-items-center justify-content-between mb-4">
+            <h1 class="h3 mb-0 text-gray-800">Global Dashboard</h1>
+            <div>
+              <button class="btn btn-sm btn-primary shadow-sm" onclick="App.refreshAll()"><i class="fas fa-sync-alt fa-sm text-white-50"></i> Refresh</button>
+            </div>
+          </div>
+
+          <!-- KPI Row 1: Platform Metrics -->
+          <div class="row">
+            <div class="col-xl-2 col-md-4 mb-4">
+              <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                  <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Active Tenants</div>
+                  <div class="h5 mb-0 font-weight-bold text-gray-800" id="kpi-tenants">-</div>
+                  <div class="small-muted">Schools • Sponsors • Communities</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-xl-2 col-md-4 mb-4">
+              <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                  <div class="text-xs font-weight-bold text-success text-uppercase mb-1">MAU</div>
+                  <div class="h5 mb-0 font-weight-bold text-gray-800" id="kpi-mau">-</div>
+                  <div class="small-muted">Monthly Active Users</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-xl-2 col-md-4 mb-4">
+              <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                  <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Engagement</div>
+                  <div class="h5 mb-0 font-weight-bold text-gray-800" id="kpi-engagement">-</div>
+                  <div class="small-muted">DAU / MAU</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-xl-2 col-md-4 mb-4">
+              <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                  <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Revenue MTD</div>
+                  <div class="h5 mb-0 font-weight-bold text-gray-800" id="kpi-rev-mtd">-</div>
+                  <div class="small-muted">Month-to-date</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-xl-2 col-md-4 mb-4">
+              <div class="card border-left-secondary shadow h-100 py-2">
+                <div class="card-body">
+                  <div class="text-xs font-weight-bold text-secondary text-uppercase mb-1">Revenue YTD</div>
+                  <div class="h5 mb-0 font-weight-bold text-gray-800" id="kpi-rev-ytd">-</div>
+                  <div class="small-muted">Year-to-date</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-xl-2 col-md-4 mb-4">
+              <div class="card border-left-dark shadow h-100 py-2">
+                <div class="card-body">
+                  <div class="text-xs font-weight-bold text-dark text-uppercase mb-1">Health</div>
+                  <div class="h5 mb-0 font-weight-bold text-gray-800" id="kpi-health">-</div>
+                  <div class="small-muted">Uptime • p95 • Errors</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- KPI Row 2: Revenue by Stream + Churn/Renewal -->
+          <div class="row">
+            <div class="col-xl-8 col-lg-7">
+              <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                  <h6 class="m-0 font-weight-bold text-primary">Revenue by Stream</h6>
+                </div>
+                <div class="card-body"><div class="chart-area"><canvas id="chartRevenue"></canvas></div></div>
+              </div>
+            </div>
+            <div class="col-xl-4 col-lg-5">
+              <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                  <h6 class="m-0 font-weight-bold text-primary">Churn & Renewal</h6>
+                </div>
+                <div class="card-body">
+                  <div class="d-flex align-items-center justify-content-between mb-2">
+                    <div>Churn Rate</div>
+                    <div id="kpi-churn" class="font-weight-bold">-</div>
+                  </div>
+                  <div class="d-flex align-items-center justify-content-between">
+                    <div>Renewal Rate</div>
+                    <div id="kpi-renewal" class="font-weight-bold">-</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Top Tenants + System Health -->
+          <div class="row">
+            <div class="col-lg-6">
+              <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex align-items-center justify-content-between">
+                  <h6 class="m-0 font-weight-bold text-primary">Top Performing Tenants</h6>
+                </div>
+                <div class="card-body p-0">
+                  <div class="table-responsive">
+                    <table class="table table-striped mb-0">
+                      <thead><tr><th>Tenant</th><th>Type</th><th class="text-right pr-3">Engagement</th></tr></thead>
+                      <tbody id="tbl-top-tenants"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-6">
+              <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex align-items-center justify-content-between">
+                  <h6 class="m-0 font-weight-bold text-primary">System Health</h6>
+                </div>
+                <div class="card-body">
+                  <div class="d-flex align-items-center justify-content-between mb-2">
+                    <div>Uptime (30d)</div>
+                    <div id="health-uptime" class="font-weight-bold">-</div>
+                  </div>
+                  <div class="d-flex align-items-center justify-content-between mb-2">
+                    <div>API p95 (ms)</div>
+                    <div id="health-p95" class="font-weight-bold">-</div>
+                  </div>
+                  <div class="d-flex align-items-center justify-content-between">
+                    <div>Error Rate</div>
+                    <div id="health-errors" class="font-weight-bold">-</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Users Tab -->
+        <div id="tab-users" class="tab-pane">
+          <div class="d-sm-flex align-items-center justify-content-between mb-4">
+            <h1 class="h3 mb-0 text-gray-800">User Management</h1>
+            <div>
+              <div class="d-inline-flex align-items-center">
+                <select id="filterRole" class="custom-select custom-select-sm w-120 mr-2" onchange="App.renderUsers()">
+                  <option value="">All Roles</option>
+                  <option value="super_admin">Super Admin</option>
+                  <option value="admin">Admin</option>
+                  <option value="sponsor">Sponsor</option>
+                  <option value="school">School</option>
+                  <option value="guardian">Guardian</option>
+                </select>
+                <input id="filterTenant" class="form-control form-control-sm mr-2" placeholder="Tenant (name or ID)" oninput="App.renderUsers()">
+              </div>
+              <button class="btn btn-sm btn-outline-secondary ml-2" onclick="App.exportUsers()"><i class="fas fa-file-export"></i> Export</button>
+              <button class="btn btn-sm btn-outline-secondary ml-2" onclick="App.importUsers()"><i class="fas fa-file-upload"></i> Import</button>
+              <button class="btn btn-sm btn-primary ml-2" onclick="App.openUserModal()"><i class="fas fa-plus"></i> New User</button>
+            </div>
+          </div>
+          <div class="card shadow mb-4">
+            <div class="card-body p-0">
+              <div class="table-responsive">
+                <table class="table table-striped mb-0">
+                  <thead><tr><th>ID</th><th>Name</th><th>Tenant</th><th>Role</th><th>Email</th><th>Phone</th><th>Status</th><th>Created</th><th class="text-right pr-3">Actions</th></tr></thead>
+                  <tbody id="tbl-users"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Permissions Tab -->
+        <div id="tab-permissions" class="tab-pane">
+          <div class="d-sm-flex align-items-center justify-content-between mb-4">
+            <h1 class="h3 mb-0 text-gray-800">Permissions Manager</h1>
+            <div>
+              <button class="btn btn-sm btn-primary" onclick="App.openRoleModal()"><i class="fas fa-plus"></i> New Custom Role</button>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-lg-6">
+              <div class="card shadow mb-4">
+                <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Role Presets</h6></div>
+                <div class="card-body">
+                  <div class="form-group"><label>Select Role</label>
+                    <select id="rolePreset" class="form-control" onchange="App.loadRolePermissions()">
+                      <option value="admin">Admin</option>
+                      <option value="sponsor">Sponsor</option>
+                      <option value="school">School</option>
+                      <option value="student">Student</option>
+                    </select>
+                  </div>
+                  <div id="permChecklist" class="row"></div>
+                  <button class="btn btn-primary mt-3" onclick="App.saveRolePermissions()">Save Preset</button>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-6">
+              <div class="card shadow mb-4">
+                <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Audit Logs</h6></div>
+                <div class="card-body p-0">
+                  <div class="table-responsive">
+                    <table class="table table-striped mb-0">
+                      <thead><tr><th>Date</th><th>Actor</th><th>Role</th><th>Change</th></tr></thead>
+                      <tbody id="tbl-perm-audit"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Monetization Tab -->
+        <div id="tab-monetization" class="tab-pane">
+          <div class="d-sm-flex align-items-center justify-content-between mb-4">
+            <h1 class="h3 mb-0 text-gray-800">Monetization Management</h1>
+          </div>
+          <div class="row">
+            <div class="col-lg-4">
+              <div class="card shadow mb-4">
+                <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">A. Subscription Management</h6></div>
+                <div class="card-body">
+                  <div id="plans-list">Loading...</div>
+                  <hr>
+                  <button class="btn btn-sm btn-primary" onclick="App.openChangePlan()">Change Plan</button>
+                  <button class="btn btn-sm btn-outline-secondary" onclick="App.manageCoupons()">Coupons</button>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-4">
+              <div class="card shadow mb-4">
+                <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">B. Sponsor Management</h6></div>
+                <div class="card-body">
+                  <div class="mb-2"><button class="btn btn-sm btn-primary" onclick="App.openCampaignModal()"><i class="fas fa-plus"></i> New Campaign</button></div>
+                  <div class="table-responsive" style="max-height:220px;">
+                    <table class="table table-sm table-striped">
+                      <thead><tr><th>Name</th><th>Status</th><th>Budget</th></tr></thead>
+                      <tbody id="tbl-campaigns"></tbody>
+                    </table>
+                  </div>
+                  <div class="row text-center mt-3">
+                    <div class="col-4"><div class="small-muted">Impressions</div><div id="roi-impressions">-</div></div>
+                    <div class="col-4"><div class="small-muted">Clicks</div><div id="roi-clicks">-</div></div>
+                    <div class="col-4"><div class="small-muted">Conversions</div><div id="roi-conv">-</div></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-4">
+              <div class="card shadow mb-4">
+                <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">C. Billing & Transactions</h6></div>
+                <div class="card-body">
+                  <div class="table-responsive" style="max-height:260px;">
+                    <table class="table table-sm table-striped">
+                      <thead><tr><th>Date</th><th>Invoice</th><th>Amount</th><th>Status</th></tr></thead>
+                      <tbody id="tbl-invoices"></tbody>
+                    </table>
+                  </div>
+                  <div class="mt-2" id="billing-alerts"></div>
+                  <button class="btn btn-sm btn-outline-secondary mt-2" onclick="App.exportFinanceCSV()"><i class="fas fa-file-csv"></i> Export</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Revenue Tab -->
+        <div id="tab-revenue" class="tab-pane">
+          <div class="d-sm-flex align-items-center justify-content-between mb-4">
+            <h1 class="h3 mb-0 text-gray-800">Revenue Dashboard</h1>
+            <div>
+              <button class="btn btn-sm btn-primary mr-2" onclick="App.openNewPlan()"><i class="fas fa-plus"></i> New Plan</button>
+              <button class="btn btn-sm btn-outline-primary mr-2" onclick="App.openCampaignApprovals()"><i class="fas fa-tasks"></i> Approvals</button>
+              <button class="btn btn-sm btn-outline-secondary" onclick="App.exportFinanceCSV()"><i class="fas fa-file-csv"></i> Export</button>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-xl-3 col-md-6 mb-4"><div class="card border-left-success shadow h-100 py-2"><div class="card-body"><div class="text-xs font-weight-bold text-success text-uppercase mb-1">Total Revenue</div><div class="h5 mb-0 font-weight-bold text-gray-800" id="rev-total">-</div></div></div></div>
+            <div class="col-xl-3 col-md-6 mb-4"><div class="card border-left-primary shadow h-100 py-2"><div class="card-body"><div class="text-xs font-weight-bold text-primary text-uppercase mb-1">ARPU</div><div class="h5 mb-0 font-weight-bold text-gray-800" id="rev-arpu">-</div></div></div></div>
+            <div class="col-xl-3 col-md-6 mb-4"><div class="card border-left-info shadow h-100 py-2"><div class="card-body"><div class="text-xs font-weight-bold text-info text-uppercase mb-1">LTV</div><div class="h5 mb-0 font-weight-bold text-gray-800" id="rev-ltv">-</div></div></div></div>
+            <div class="col-xl-3 col-md-6 mb-4"><div class="card border-left-warning shadow h-100 py-2"><div class="card-body"><div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Active Subs</div><div class="h5 mb-0 font-weight-bold text-gray-800" id="rev-active">-</div></div></div></div>
+          </div>
+          <div class="row">
+            <div class="col-xl-8 col-lg-7"><div class="card shadow mb-4"><div class="card-header py-3 d-flex flex-row align-items-center justify-content-between"><h6 class="m-0 font-weight-bold text-primary">Revenue by Stream</h6></div><div class="card-body"><div class="chart-area"><canvas id="chartRevenueTab"></canvas></div></div></div></div>
+            <div class="col-xl-4 col-lg-5"><div class="card shadow mb-4"><div class="card-header py-3 d-flex flex-row align-items-center justify-content-between"><h6 class="m-0 font-weight-bold text-primary">Failed Payments / At-risk</h6></div><div class="card-body"><ul id="list-at-risk" class="mb-0"></ul></div></div></div>
+          </div>
+          <div class="row">
+            <div class="col-xl-12"><div class="card shadow mb-4"><div class="card-header py-3 d-flex flex-row align-items-center justify-content-between"><h6 class="m-0 font-weight-bold text-primary">Forecast</h6><span class="small-muted">Based on recent trend</span></div><div class="card-body"><div class="d-flex align-items-center justify-content-between"><div id="rev-forecast" class="h5 mb-0 font-weight-bold text-gray-800">-</div><div style="width:300px"><canvas id="chartForecast"></canvas></div></div></div></div></div>
+          </div>
+        </div>
+
+        <!-- Reports Tab -->
+        <div id="tab-reports" class="tab-pane">
+          <div class="d-sm-flex align-items-center justify-content-between mb-4">
+            <h1 class="h3 mb-0 text-gray-800">Reports & Analytics</h1>
+            <button class="btn btn-sm btn-outline-secondary" onclick="App.exportReportCSV()"><i class="fas fa-file-export"></i> Export</button>
+          </div>
+          <div class="row">
+            <div class="col-xl-4"><div class="card shadow mb-4"><div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Revenue Trends</h6></div><div class="card-body"><div class="chart-area"><canvas id="chartRevenueTrend"></canvas></div></div></div></div>
+            <div class="col-xl-4"><div class="card shadow mb-4"><div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Adoption Trends</h6></div><div class="card-body"><div class="chart-area"><canvas id="chartAdoptions"></canvas></div></div></div></div>
+            <div class="col-xl-4"><div class="card shadow mb-4"><div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Churn vs Retention</h6></div><div class="card-body"><div class="chart-area"><canvas id="chartChurn"></canvas></div></div></div></div>
+          </div>
+        </div>
+
+        <!-- Announcements Tab -->
+        <div id="tab-ann" class="tab-pane">
+          <div class="d-sm-flex align-items-center justify-content-between mb-4">
+            <h1 class="h3 mb-0 text-gray-800">Announcements</h1>
+            <button class="btn btn-sm btn-primary" onclick="App.openAnnModal()"><i class="fas fa-plus"></i> New Announcement</button>
+          </div>
+          <div class="card shadow mb-4">
+            <div class="card-body p-0">
+              <div class="table-responsive">
+                <table class="table table-striped mb-0">
+                  <thead><tr><th>Title</th><th>Body</th><th>Author</th><th>Date</th><th class="text-right pr-3">Actions</th></tr></thead>
+                  <tbody id="tbl-ann2"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Gamification Tab -->
+        <div id="tab-gamification" class="tab-pane">
+          <div class="d-sm-flex align-items-center justify-content-between mb-4">
+            <h1 class="h3 mb-0 text-gray-800">Leaderboards & Badges</h1>
+            <button class="btn btn-sm btn-primary" onclick="App.openBadgeModal()"><i class="fas fa-plus"></i> New Badge</button>
+          </div>
+          <div class="card shadow mb-4">
+            <div class="card-body p-0">
+              <div class="table-responsive">
+                <table class="table table-striped mb-0">
+                  <thead><tr><th>Code</th><th>Name</th><th>Description</th><th>Created</th><th class="text-right pr-3">Actions</th></tr></thead>
+                  <tbody id="tbl-badges"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- QR Codes Tab -->
+        <div id="tab-qr" class="tab-pane">
+          <div class="d-sm-flex align-items-center justify-content-between mb-4">
+            <h1 class="h3 mb-0 text-gray-800">QR Code Management</h1>
+            <button class="btn btn-sm btn-primary" onclick="App.createQr()"><i class="fas fa-plus"></i> Generate QR</button>
+          </div>
+          <div class="card shadow mb-4">
+            <div class="card-body p-0">
+              <div class="table-responsive">
+                <table class="table table-striped mb-0">
+                  <thead><tr><th>Code</th><th>Type</th><th>Expires</th><th>Target</th><th class="text-right pr-3">Actions</th></tr></thead>
+                  <tbody id="tbl-qr"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Security & Compliance Tab -->
+        <div id="tab-security" class="tab-pane">
+          <div class="d-sm-flex align-items-center justify-content-between mb-4">
+            <h1 class="h3 mb-0 text-gray-800">Security & Compliance</h1>
+            <div>
+              <div class="custom-control custom-switch d-inline-block mr-3">
+                <input type="checkbox" class="custom-control-input" id="toggleMFA" onchange="App.setMfaEnforcement(this.checked)">
+                <label class="custom-control-label" for="toggleMFA">Enforce MFA</label>
+              </div>
+              <button class="btn btn-sm btn-outline-secondary" onclick="App.exportComplianceCSV()"><i class="fas fa-file-csv"></i> Export</button>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-lg-7">
+              <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex align-items-center justify-content-between"><h6 class="m-0 font-weight-bold text-primary">Access Logs</h6>
+                  <div class="form-inline">
+                    <input id="logFrom" type="date" class="form-control form-control-sm mr-2">
+                    <input id="logTo" type="date" class="form-control form-control-sm mr-2">
+                    <input id="logUser" class="form-control form-control-sm mr-2" placeholder="User/email/IP">
+                    <select id="logRole" class="custom-select custom-select-sm mr-2"><option value="">All Roles</option><option>admin</option><option>super_admin</option><option>sponsor</option><option>school</option><option>guardian</option></select>
+                    <button class="btn btn-sm btn-primary" onclick="App.loadAccessLogs()">Filter</button>
+                  </div>
+                </div>
+                <div class="card-body p-0">
+                  <div class="table-responsive">
+                    <table class="table table-striped mb-0"><thead><tr><th>Date</th><th>User</th><th>Role</th><th>IP</th><th>Action</th></tr></thead><tbody id="tbl-access-logs"></tbody></table>
+                  </div>
+                </div>
+              </div>
+              <div class="card shadow mb-4">
+                <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Anomaly Flags</h6></div>
+                <div class="card-body p-0">
+                  <ul id="list-anomalies" class="mb-0 list-group list-group-flush"></ul>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-5">
+              <div class="card shadow mb-4"><div class="card-header py-3 d-flex align-items-center justify-content-between"><h6 class="m-0 font-weight-bold text-primary">MFA Status</h6></div><div class="card-body p-0"><div class="table-responsive"><table class="table table-striped mb-0"><thead><tr><th>User</th><th>Status</th></tr></thead><tbody id="tbl-mfa"></tbody></table></div></div></div>
+              <div class="card shadow mb-4"><div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Role Access Review</h6></div><div class="card-body p-0"><div class="table-responsive"><table class="table table-striped mb-0"><thead><tr><th>User</th><th>Role</th><th>Permissions</th></tr></thead><tbody id="tbl-access-review"></tbody></table></div></div></div>
+              <div class="card shadow mb-4"><div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Data Requests</h6></div><div class="card-body p-0"><div class="table-responsive"><table class="table table-striped mb-0"><thead><tr><th>Date</th><th>User</th><th>Type</th><th>Status</th><th class="text-right pr-3">Actions</th></tr></thead><tbody id="tbl-data-requests"></tbody></table></div></div></div>
+              <div class="card shadow mb-4"><div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Policy Acknowledgments</h6></div><div class="card-body p-0"><div class="table-responsive"><table class="table table-striped mb-0"><thead><tr><th>User</th><th>Policy</th><th>Version</th><th>Date</th></tr></thead><tbody id="tbl-policies"></tbody></table></div></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Settings Tab -->
+        <div id="tab-settings" class="tab-pane">
+          <div class="d-sm-flex align-items-center justify-content-between mb-4">
+            <h1 class="h3 mb-0 text-gray-800">Settings</h1>
+            <div><button class="btn btn-sm btn-primary" onclick="App.saveTenantSettings()"><i class="fas fa-save"></i> Save</button></div>
+          </div>
+          <div class="row">
+            <!-- Tenant/System Settings -->
+            <div class="col-lg-7">
+              <div class="card shadow mb-4">
+                <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Tenant Settings</h6></div>
+                <div class="card-body">
+                  <div class="form-row">
+                    <div class="form-group col-md-6"><label>Tenant Name</label><input id="tenName" class="form-control" placeholder="Organization"></div>
+                    <div class="form-group col-md-6"><label>Subdomain</label><input id="tenDomain" class="form-control" placeholder="org"></div>
+                  </div>
+                  <div class="form-group"><label>Logo</label><input id="tenLogo" type="file" accept="image/png,image/jpeg,image/svg+xml" class="form-control-file" onchange="App.previewLogo(event)">
+                    <div class="mt-2"><img id="tenLogoPreview" style="max-height:48px; display:none;" alt="Logo preview"></div>
+                  </div>
+                  <div class="form-row">
+                    <div class="form-group col-md-6"><label>Theme</label>
+                      <select id="tenTheme" class="form-control" onchange="App.applyTheme(this.value)"><option value="default">Default</option><option value="environmental">Environmental</option></select>
+                    </div>
+                    <div class="form-group col-md-6"><label>Locale</label>
+                      <select id="tenLocale" class="form-control"><option value="en">English</option><option value="sw">Kiswahili</option></select>
+                    </div>
+                  </div>
+                  <div class="form-group"><label>Features</label><div class="row">
+                    <div class="col-6"><label class="d-flex align-items-center"><input id="featAnn" type="checkbox" class="mr-2"> Announcements</label></div>
+                    <div class="col-6"><label class="d-flex align-items-center"><input id="featGame" type="checkbox" class="mr-2"> Gamification</label></div>
+                    <div class="col-6"><label class="d-flex align-items-center"><input id="featQR" type="checkbox" class="mr-2"> QR Codes</label></div>
+                  </div></div>
+                  <div class="form-group"><label>Notification Preferences</label><div class="row">
+                    <div class="col-6"><label class="d-flex align-items-center"><input id="notifUrgent" type="checkbox" class="mr-2"> Urgent</label></div>
+                    <div class="col-6"><label class="d-flex align-items-center"><input id="notifLess" type="checkbox" class="mr-2"> Less Urgent</label></div>
+                  </div></div>
+                </div>
+              </div>
+            </div>
+            <!-- Profile Settings -->
+            <div class="col-lg-5">
+              <div class="card shadow mb-4">
+                <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Profile</h6></div>
+                <div class="card-body">
+                  <div class="form-group"><label>Name</label><input id="profName" class="form-control"></div>
+                  <div class="form-group"><label>Email</label><input id="profEmail" class="form-control"></div>
+                  <div class="form-group"><label>Phone</label><input id="profPhone" class="form-control"></div>
+                  <div class="form-group"><label>Password</label><input id="profPass" type="password" class="form-control" placeholder="Set to change"></div>
+                  <div class="form-group"><label>Language</label>
+                    <select id="profLang" class="form-control"><option value="en">English</option><option value="sw">Kiswahili</option></select>
+                  </div>
+                  <div class="form-group"><label>Profile Image</label><input id="profImg" type="file" accept="image/png,image/jpeg" class="form-control-file"></div>
+                  <div class="custom-control custom-switch mb-2">
+                    <input type="checkbox" class="custom-control-input" id="profMFA" onchange="App.toggleMFA(this.checked)">
+                    <label class="custom-control-label" for="profMFA">Enable MFA</label>
+                  </div>
+                  <button class="btn btn-sm btn-primary" onclick="App.saveProfile()"><i class="fas fa-save"></i> Save Profile</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- End Main Container -->
+    </div>
+
+    <!-- Footer -->
+    <footer class="sticky-footer bg-white">
+      <div class="container my-auto">
+        <div class="copyright text-center my-auto">
+          <span>© 2025 Mitihub. All rights reserved. <a href="#" class="ml-2">Privacy</a> | <a href="#">Terms</a> | <a href="#">Contact</a></span>
+        </div>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<!-- Modals -->
+<div class="modal fade" id="modalUser" tabindex="-1" role="dialog">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">User</h5><button class="close" data-dismiss="modal"><span>&times;</span></button></div>
+      <div class="modal-body">
+        <input type="hidden" id="userId">
+        <div class="form-group"><label>Name</label><input class="form-control" id="userName"></div>
+        <div class="form-group"><label>Email</label><input class="form-control" id="userEmail"></div>
+        <div class="form-group"><label>Phone</label><input class="form-control" id="userPhone"></div>
+        <div class="form-group"><label>Tenant (name or ID)</label><input class="form-control" id="userTenant"></div>
+        <div class="form-group"><label>Role</label>
+          <select class="form-control" id="userRole">
+            <option value="super_admin">Super Admin</option>
+            <option value="admin">Admin</option>
+            <option value="sponsor">Sponsor</option>
+            <option value="school">School</option>
+            <option value="guardian">Guardian</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Status</label>
+          <select class="form-control" id="userStatus">
+            <option value="approved">Approved</option>
+            <option value="pending">Pending</option>
+            <option value="rejected">Rejected</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Password (set to change)</label><input type="password" class="form-control" id="userPassword"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+        <button class="btn btn-primary" onclick="App.saveUser()">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="modalRole" tabindex="-1" role="dialog">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">Custom Role</h5><button class="close" data-dismiss="modal"><span>&times;</span></button></div>
+      <div class="modal-body">
+        <div class="form-group"><label>Role Name</label><input class="form-control" id="customRoleName" placeholder="e.g., Content Manager"></div>
+        <div class="form-group"><label>Description</label><textarea class="form-control" id="customRoleDesc"></textarea></div>
+        <div id="customPermChecklist" class="row"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+        <button class="btn btn-primary" onclick="App.saveCustomRole()">Save Role</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="modalAnn" tabindex="-1" role="dialog">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">Announcement</h5><button class="close" data-dismiss="modal"><span>&times;</span></button></div>
+      <div class="modal-body">
+        <div class="form-group"><label>Title</label><input class="form-control" id="annTitle"></div>
+        <div class="form-group"><label>Body</label><textarea class="form-control" id="annBody"></textarea></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+        <button class="btn btn-primary" onclick="App.saveAnnouncement()">Publish</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="modalBadge" tabindex="-1" role="dialog">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">Badge</h5><button class="close" data-dismiss="modal"><span>&times;</span></button></div>
+      <div class="modal-body">
+        <div class="form-group"><label>Code</label><input class="form-control" id="badgeCode"></div>
+        <div class="form-group"><label>Name</label><input class="form-control" id="badgeName"></div>
+        <div class="form-group"><label>Description</label><textarea class="form-control" id="badgeDesc"></textarea></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+        <button class="btn btn-primary" onclick="App.saveBadge()">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toastWrap" class="toast-wrap"></div>
+<!-- Scripts -->
+<script src="vendor/jquery/jquery.min.js"></script>
+<script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="vendor/jquery-easing/jquery.easing.min.js"></script>
+<script src="vendor/chart.js/Chart.min.js"></script>
+<script src="js/sb-admin-2.min.js"></script>
+<script src="../js/app/api.js"></script>
+<script src="../js/app/i18n.js"></script>
+<script src="../js/app/auth.js"></script>
+<script>
+const App = (() => {
+  const state = { users: [], anns: [], badges: [], metrics: {}, revenue: {}, plans: [], invoices: [], campaigns: [], permCatalog: [], permAudit: [], notifications: [], tenant: {}, profile: {} };
+
+  function show(tab){
+    for (const el of document.querySelectorAll('.tab-pane')) el.classList.remove('active');
+    const map = { dash:'#tab-dash', users:'#tab-users', permissions:'#tab-permissions', monetization:'#tab-monetization', revenue:'#tab-revenue', reports:'#tab-reports', ann:'#tab-ann', gamification:'#tab-gamification', qr:'#tab-qr', security:'#tab-security', settings:'#tab-settings' };
+    const sel = map[tab] || '#tab-dash';
+    document.querySelector(sel).classList.add('active');
+  }
+  function logout(){ MHAuth.logout(); }
+
+  // ===== Dashboard Metrics =====
+  async function loadMetrics(){
+    try{ state.metrics = await MHAPI.json('/app.php?action=metrics_overview', 'GET'); }
+    catch(e){ state.metrics = {}; }
+    renderMetrics();
+  }
+  function renderMetrics(){
+    const m = state.metrics || {};
+    set('kpi-tenants', fmt(m.active_tenants));
+    set('kpi-mau', fmt(m.mau));
+    set('kpi-engagement', m.engagement_rate!=null ? (m.engagement_rate*100).toFixed(1)+'%' : '-');
+    set('kpi-rev-mtd', money(m.revenue_mtd));
+    set('kpi-rev-ytd', money(m.revenue_ytd));
+    set('kpi-churn', m.churn_rate!=null ? (m.churn_rate*100).toFixed(1)+'%' : '-');
+    set('kpi-renewal', m.renewal_rate!=null ? (m.renewal_rate*100).toFixed(1)+'%' : '-');
+    if (m.system_health){
+      set('kpi-health', m.system_health.uptime_pct!=null ? m.system_health.uptime_pct+'%' : '-');
+      set('health-uptime', m.system_health.uptime_pct!=null ? m.system_health.uptime_pct+'%' : '-');
+      set('health-p95', m.system_health.p95_api_ms!=null ? m.system_health.p95_api_ms : '-');
+      set('health-errors', m.system_health.error_rate!=null ? m.system_health.error_rate+'%' : '-');
+    }
+    const ctx = document.getElementById('chartRevenue');
+    if (ctx && window.Chart){ new Chart(ctx, { type:'bar', data:{ labels:['Subscriptions','Sponsors','Add-ons'], datasets:[{ label:'Revenue', data:[m.rev_subscriptions||0,m.rev_sponsors||0,m.rev_addons||0], backgroundColor:['#4e73df','#1cc88a','#36b9cc'] }] }, options:{ legend:{display:false} } }); }
+  }
+
+  // ===== Users =====
+  async function loadUsers(){ const list = await MHAPI.json('/admin.php?action=users', 'GET').catch(()=>[]); state.users = Array.isArray(list) ? list : []; renderUsers(); }
+  function renderUsers(){
+    const role = (document.getElementById('filterRole')||{}).value || '';
+    const tenantQ = (document.getElementById('filterTenant')||{}).value || '';
+    const rows = state.users.filter(u => (!role || u.role===role) && (!tenantQ || ((''+(u.tenant||'')).toLowerCase().includes(tenantQ.toLowerCase()) || (''+(u.tenant_id||'')).includes(tenantQ)))).map(u => `
+      <tr>
+        <td>${u.id}</td>
+        <td>${esc(u.name)}</td>
+        <td>${esc(u.tenant||u.tenant_name||u.tenant_id||'')}</td>
+        <td><span class="badge badge-light">${u.role}</span></td>
+        <td>${u.email||''}</td>
+        <td>${u.phone||''}</td>
+        <td>${statusBadge(u.status)}</td>
+        <td class="nowrap">${u.created_at ? esc(u.created_at).replace('T',' ') : ''}</td>
+        <td class="text-right pr-3">
+          <button class="btn btn-sm btn-outline-secondary" onclick='App.openUserModal(${JSON.stringify(u)})'><i class="fas fa-edit"></i></button>
+          <button class="btn btn-sm btn-outline-danger" onclick="App.deleteUser(${u.id})"><i class="fas fa-trash"></i></button>
+        </td>
+      </tr>`).join('');
+    setHTML('tbl-users', rows || '<tr><td colspan="9" class="text-center p-3">No users</td></tr>');
+  }
+  function statusBadge(s){ const map = {approved:'success',pending:'warning',rejected:'secondary'}; const c = map[s]||'light'; return `<span class="badge badge-${c}">${s||''}</span>`; }
+  function openUserModal(u){ $('#modalUser').modal('show'); setVal('userId', u?.id||''); setVal('userName', u?.name||''); setVal('userEmail', u?.email||''); setVal('userPhone', u?.phone||''); setVal('userTenant', u?.tenant||u?.tenant_name||u?.tenant_id||''); setVal('userRole', u?.role||'admin'); setVal('userStatus', u?.status||'approved'); setVal('userPassword',''); }
+  async function saveUser(){ const id = +val('userId'); const payload = { email: val('userEmail'), name: val('userName'), role: val('userRole'), phone: val('userPhone'), status: val('userStatus'), tenant: val('userTenant')||undefined }; const pass = val('userPassword'); if (pass) payload.password = pass; if (id){ await MHAPI.json('/admin.php?action=users', 'PATCH', Object.assign({id}, payload)); } else { if (!payload.email || !pass || !payload.name){ showToast('error','Email, Name and Password are required for new users'); return; } await MHAPI.json('/admin.php?action=users', 'POST', { email: payload.email, name: payload.name, password: pass, role: payload.role, tenant: payload.tenant }); } $('#modalUser').modal('hide'); await loadUsers(); }
+  async function deleteUser(id){ if (!confirm('Delete this user?')) return; await MHAPI.request('/admin.php?action=users&id='+encodeURIComponent(id), { method:'DELETE' }).then(r=>r.json()); await loadUsers(); }
+  function exportUsers(){ try{ const rows = state.users; const header = ['id','name','tenant','role','email','phone','status','created_at']; const csv = [header.join(',')].concat(rows.map(u=> header.map(h=> csvEscape(u[h]||u.tenant_name||'')).join(','))).join('\n'); const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'}); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'users.csv'; a.click(); URL.revokeObjectURL(url); }catch(e){ showToast('error','Export failed'); }}
+  function importUsers(){ alert('Bulk import will be implemented with CSV validation.'); }
+
+  // ===== Permissions Manager =====
+  function openRoleModal(){ $('#modalRole').modal('show'); setVal('customRoleName',''); setVal('customRoleDesc',''); renderPermChecklist('customPermChecklist'); }
+  async function loadRolePermissions(){ renderPermChecklist('permChecklist', (document.getElementById('rolePreset')||{}).value); }
+  function renderPermChecklist(containerId, role){
+    const catalog = getPermissionCatalog();
+    const html = catalog.map(k => `<div class="col-6"><label class="d-flex align-items-center"><input type="checkbox" class="mr-2" data-perm="${k}" ${role ? (presetFor(role).includes(k)?'checked':'') : ''}> ${labelFor(k)}</label></div>`).join('');
+    setHTML(containerId, html || '<div class="col-12 text-muted">No permissions</div>');
+  }
+  function saveRolePermissions(){
+    const role = (document.getElementById('rolePreset')||{}).value;
+    const perms = Array.from(document.querySelectorAll('#permChecklist [data-perm]:checked')).map(el=>el.getAttribute('data-perm'));
+    // Placeholder: POST to admin.php?action=save_role
+    alert('Saving preset '+role+' with '+perms.length+' permissions');
+  }
+  function saveCustomRole(){
+    const name = val('customRoleName');
+    const description = val('customRoleDesc');
+    const perms = Array.from(document.querySelectorAll('#customPermChecklist [data-perm]:checked')).map(el=>el.getAttribute('data-perm'));
+    if (!name) return alert('Role name is required');
+    // Placeholder: POST to admin.php?action=save_role with name + permissions
+    $('#modalRole').modal('hide');
+    alert('Custom role "'+name+'" saved with '+perms.length+' permissions');
+  }
+  function getPermissionCatalog(){
+    return [
+      'users.read','users.manage','roles.read','roles.manage','billing.read','billing.manage','sponsors.read','sponsors.manage','campaigns.manage','reports.read','reports.schedule','announcements.manage','gamification.manage','qr.manage','settings.manage','security.read','security.manage'
+    ];
+  }
+  function presetFor(role){
+    const base = {
+      admin: ['users.read','users.manage','roles.read','reports.read','announcements.manage','gamification.manage','qr.manage','settings.manage','security.read','billing.read'],
+      sponsor: ['sponsors.read','campaigns.manage','reports.read','billing.read'],
+      school: ['users.read','reports.read','announcements.manage','gamification.manage','qr.manage'],
+      student: ['reports.read']
+    };
+    return base[role]||[];
+  }
+  function labelFor(k){ return {
+    'users.read':'View users','users.manage':'Manage users','roles.read':'View roles','roles.manage':'Manage roles','billing.read':'View billing','billing.manage':'Manage billing','sponsors.read':'View sponsors','sponsors.manage':'Manage sponsors','campaigns.manage':'Manage campaigns','reports.read':'View reports','reports.schedule':'Schedule reports','announcements.manage':'Manage announcements','gamification.manage':'Manage gamification','qr.manage':'Manage QR codes','settings.manage':'Manage settings','security.read':'View security','security.manage':'Manage security'
+  }[k]||k; }
+
+  // Audit logs placeholder
+  async function loadPermAudit(){ const rows = (state.permAudit||[]).map(a=>`<tr><td>${a.date||''}</td><td>${esc(a.actor||'')}</td><td>${esc(a.role||'')}</td><td>${esc(a.change||'')}</td></tr>`).join(''); setHTML('tbl-perm-audit', rows || '<tr><td colspan="4" class="text-center p-3">No audit entries</td></tr>'); }
+
+  // ===== Monetization =====
+  async function loadPlans(){ try{ state.plans = await MHAPI.json('/admin.php?action=tenant_subscription','GET'); }catch(e){ state.plans = []; } renderPlans(); }
+  function renderPlans(){ const arr = Array.isArray(state.plans) ? state.plans : []; const html = arr.map(p=> `<div class="border rounded p-2 mb-2"><div class="font-weight-bold">${esc(p.name||'Plan')}</div><div class="small-muted">${money(p.price||0)} / ${p.interval||'month'}</div><div class="mt-2"><button class="btn btn-sm btn-outline-primary" onclick="App.selectPlan('${esc(p.id||'')}')">Select</button></div></div>`).join(''); setHTML('plans-list', html || '<div class="text-muted">Plans will appear here.</div>'); }
+  function openChangePlan(){ showToast('info','Checkout session will be initiated here.'); }
+  async function selectPlan(id){ try{ const data = await MHAPI.json('/admin.php?action=create_checkout_session','POST',{ plan_id: id }); if (data && data.checkout_url){ window.location.href = data.checkout_url; } else { showToast('info','Checkout session created.'); } } catch(e){ showToast('error', e.message || 'Failed to start checkout'); } }
+  function manageCoupons(){ showToast('info','Coupon management UI will appear here.'); }
+  async function loadInvoices(){ try{ state.invoices = await MHAPI.json('/admin.php?action=invoices','GET'); }catch(e){ state.invoices = []; } renderInvoices(); }
+  function renderInvoices(){ const rows = (state.invoices||[]).map(i=> `<tr><td>${i.created_at||''}</td><td>${esc(i.provider_invoice_id||i.id||'')}</td><td>${money(i.amount||0)}</td><td>${esc(i.status||'')}</td></tr>`).join(''); setHTML('tbl-invoices', rows || '<tr><td colspan="4" class="text-center p-3">No invoices</td></tr>'); setHTML('billing-alerts',''); }
+
+  // Sponsors (within monetization section)
+  async function loadCampaigns(){ try{ state.campaigns = await MHAPI.json('/admin.php?action=list_campaigns','GET'); }catch(e){ state.campaigns = []; } renderCampaigns(); }
+  function renderCampaigns(){ const rows = (state.campaigns||[]).map(c=> `<tr><td>${esc(c.name||'')}</td><td>${esc(c.status||'')}</td><td>${money(c.budget||0)}</td></tr>`).join(''); setHTML('tbl-campaigns', rows || '<tr><td colspan="3" class="text-center p-2">No campaigns</td></tr>'); set('roi-impressions', fmt((state.campaigns||[]).reduce((s,c)=>s+(c.impressions||0),0))); set('roi-clicks', fmt((state.campaigns||[]).reduce((s,c)=>s+(c.clicks||0),0))); set('roi-conv', fmt((state.campaigns||[]).reduce((s,c)=>s+(c.conversions||0),0))); }
+  function openCampaignModal(){ alert('Campaign creation modal will be implemented.'); }
+
+  // ===== Announcements =====
+  async function loadAnnouncements(){ try{ state.anns = await MHAPI.json('/admin.php?action=announcements', 'GET'); } catch(e){ state.anns=[]; } const rows = state.anns.map(a=> `<tr><td>${esc(a.title)}</td><td>${esc(a.body||'')}</td><td>${esc(a.author||'')}</td><td>${a.created_at||''}</td><td class="text-right pr-3"><button class="btn btn-sm btn-outline-danger" onclick="App.deleteAnnouncement(${a.id})"><i class='fas fa-trash'></i></button></td></tr>`).join(''); setHTML('tbl-ann2', rows || '<tr><td colspan="5" class="text-center p-3">No announcements</td></tr>'); }
+  function openAnnModal(){ $('#modalAnn').modal('show'); setVal('annTitle',''); setVal('annBody',''); }
+  async function saveAnnouncement(){ const payload = { title: val('annTitle'), body: val('annBody') }; if (!payload.title || !payload.body){ showToast('error','Title and Body required'); return; } await MHAPI.json('/admin.php?action=announcements', 'POST', payload); $('#modalAnn').modal('hide'); showToast('success','Announcement published'); await loadAnnouncements(); }
+  async function deleteAnnouncement(id){ if (!confirm('Delete this announcement?')) return; await MHAPI.request('/admin.php?action=announcements&id='+id, {method:'DELETE'}).then(r=>r.json()); await loadAnnouncements(); }
+
+  // ===== Badges/Gamification =====
+  async function loadBadges(){ try{ state.badges = await MHAPI.json('/admin.php?action=badges','GET'); }catch(e){ state.badges=[]; } const rows = state.badges.map(b=>`<tr><td>${esc(b.code)}</td><td>${esc(b.name)}</td><td>${esc(b.description||'')}</td><td>${b.created_at||''}</td><td class="text-right pr-3"><button class="btn btn-sm btn-outline-danger" onclick="App.deleteBadge(${b.id})"><i class='fas fa-trash'></i></button></td></tr>`).join(''); setHTML('tbl-badges', rows || '<tr><td colspan="5" class="text-center p-3">No badges</td></tr>'); }
+  function openBadgeModal(){ $('#modalBadge').modal('show'); setVal('badgeCode',''); setVal('badgeName',''); setVal('badgeDesc',''); }
+  async function saveBadge(){ const payload = { code: val('badgeCode'), name: val('badgeName'), description: val('badgeDesc') }; if (!payload.code || !payload.name){ showToast('error','Code and Name are required'); return; } await MHAPI.json('/admin.php?action=badges', 'POST', payload); $('#modalBadge').modal('hide'); showToast('success','Badge saved'); await loadBadges(); }
+  async function deleteBadge(id){ if (!confirm('Delete this badge?')) return; await MHAPI.request('/admin.php?action=badges&id='+id, {method:'DELETE'}).then(r=>r.json()); await loadBadges(); }
+
+  // ===== Notifications =====
+  async function loadNotifications(){
+    try{ state.notifications = await MHAPI.json('/app.php?action=notifications','GET'); } catch(e){ state.notifications = []; }
+    renderNotifications();
+  }
+  function renderNotifications(){
+    const arr = Array.isArray(state.notifications) ? state.notifications : [];
+    const unread = arr.filter(n=> !n.read && (n.category==='urgent' || n.category==='less')).length;
+    const badge = document.getElementById('notifBadge'); if (badge){ badge.style.display = unread? 'inline-block':'none'; badge.textContent = unread; }
+    const items = arr.map(n=> `<a class="dropdown-item d-flex align-items-center" href="#" onclick="App.markRead(${n.id})">
+      <div class="mr-3"><span class="badge-dot ${n.category==='urgent'?'red':'blue'}"></span></div>
+      <div><div class="small text-gray-500">${esc(n.date||'')}</div><span class="font-weight-bold">${esc(n.title||'')}</span><div class="small-muted">${esc(n.body||'')}</div></div>
+    </a>`).join('');
+    setHTML('notifMenu', items || '<a class="dropdown-item text-center small text-gray-500" href="#">No notifications</a>');
+  }
+  async function markAllRead(){ try{ await MHAPI.json('/app.php?action=mark_all_read','POST',{}); }catch(e){}; (state.notifications||[]).forEach(n=>n.read=true); renderNotifications(); }
+  async function markRead(id){ try{ await MHAPI.json('/app.php?action=mark_read','POST',{ id }); }catch(e){}; const n=(state.notifications||[]).find(x=>x.id==id); if(n) n.read=true; renderNotifications(); }
+
+  // ===== Settings: Tenant & Profile =====
+  async function loadTenantSettings(){ try{ state.tenant = await MHAPI.json('/admin.php?action=tenant_settings','GET'); }catch(e){ state.tenant={}; } renderTenantSettings(); }
+  function renderTenantSettings(){ const t=state.tenant||{}; setVal('tenName', t.name||''); setVal('tenDomain', t.subdomain||''); const theme = t.theme||'default'; const locale=t.locale||'en'; setVal('tenTheme', theme); setVal('tenLocale', locale); document.getElementById('featAnn').checked = !!t.features?.announcements; document.getElementById('featGame').checked = !!t.features?.gamification; document.getElementById('featQR').checked = !!t.features?.qr; document.getElementById('notifUrgent').checked = t.notifications?.urgent!==false; document.getElementById('notifLess').checked = t.notifications?.less!==false; if (t.logo_url){ const img=document.getElementById('tenLogoPreview'); img.src=t.logo_url; img.style.display='inline-block'; } applyBranding(t); applyTheme(theme); }
+  async function saveTenantSettings(){ const payload={ name: val('tenName'), subdomain: val('tenDomain'), theme: val('tenTheme'), locale: val('tenLocale'), features:{ announcements: document.getElementById('featAnn').checked, gamification: document.getElementById('featGame').checked, qr: document.getElementById('featQR').checked }, notifications:{ urgent: document.getElementById('notifUrgent').checked, less: document.getElementById('notifLess').checked } }; try{ await MHAPI.json('/admin.php?action=tenant_settings','POST', payload); showToast('success','Settings saved'); }catch(e){ showToast('error', e.message||'Failed'); } }
+  function applyBranding(t){ const nameEl=document.getElementById('tenantName'); const logoEl=document.getElementById('tenantLogo'); if (t && t.name) nameEl.textContent = t.name; if (t && t.logo_url){ logoEl.src=t.logo_url; logoEl.style.display='inline-block'; } else { logoEl.style.display='none'; } }
+  function applyTheme(theme){ document.body.setAttribute('data-theme', theme==='environmental'?'environmental':'default'); }
+  function previewLogo(evt){ const f=evt.target.files[0]; if (!f) return; const reader=new FileReader(); reader.onload=()=>{ const img=document.getElementById('tenLogoPreview'); img.src=reader.result; img.style.display='inline-block'; }; reader.readAsDataURL(f); /* Upload in background */ const fd=new FormData(); fd.append('logo', f); MHAPI.request('/admin.php?action=upload_logo', { method:'POST', body: fd }).then(r=>r.json()).then(()=> showToast('success','Logo uploaded')).catch(()=> showToast('error','Logo upload failed')); }
+
+  async function loadProfile(){ try{ state.profile = await MHAPI.json('/app.php?action=me','GET'); }catch(e){ state.profile={}; }
+    const p=state.profile||{}; setVal('profName', p.name||''); setVal('profEmail', p.email||''); setVal('profPhone', p.phone||''); setVal('profLang', (localStorage.getItem('mh_locale')||p.locale||'en')); document.getElementById('profMFA').checked = !!p.mfa_enabled; }
+  async function saveProfile(){ const payload={ name: val('profName'), email: val('profEmail'), phone: val('profPhone'), password: val('profPass')||undefined, locale: val('profLang') }; try{ await MHAPI.json('/app.php?action=update_profile','POST', payload); localStorage.setItem('mh_locale', payload.locale); showToast('success','Profile saved'); }catch(e){ showToast('error', e.message||'Failed'); } }
+  async function toggleMFA(on){ try{ await MHAPI.json('/app.php?action=set_mfa','POST', { enable: !!on }); showToast('success','MFA '+(on?'enabled':'disabled')); }catch(e){ showToast('error', e.message||'Failed'); } }
+
+  // ===== Security & Compliance =====
+  async function loadAccessLogs(){ const q=`from=${encodeURIComponent(val('logFrom')||'')}&to=${encodeURIComponent(val('logTo')||'')}&q=${encodeURIComponent(val('logUser')||'')}&role=${encodeURIComponent(val('logRole')||'')}`; let rows=[]; try{ rows = await MHAPI.json('/admin.php?action=access_logs&'+q,'GET'); }catch(e){ rows=[]; } const html=(rows||[]).map(r=>`<tr><td>${esc(r.date||'')}</td><td>${esc(r.user||'')}</td><td>${esc(r.role||'')}</td><td>${esc(r.ip||'')}</td><td>${esc(r.action||'')}</td></tr>`).join(''); setHTML('tbl-access-logs', html || '<tr><td colspan="5" class="text-center p-3">No entries</td></tr>'); }
+  async function loadMFAStatus(){ let rows=[]; try{ rows = await MHAPI.json('/admin.php?action=mfa_status','GET'); }catch(e){ rows=[]; } const html=(rows||[]).map(r=>`<tr><td>${esc(r.user||'')}</td><td>${r.enabled?'<span class=\'badge badge-success\'>Enabled</span>':'<span class=\'badge badge-secondary\'>Disabled</span>'}</td></tr>`).join(''); setHTML('tbl-mfa', html || '<tr><td colspan="2" class="text-center p-3">No data</td></tr>'); }
+  async function loadAccessReview(){ let rows=[]; try{ rows = await MHAPI.json('/admin.php?action=access_review','GET'); }catch(e){ rows=[]; } const html=(rows||[]).map(r=>`<tr><td>${esc(r.user||'')}</td><td>${esc(r.role||'')}</td><td>${(r.permissions||[]).map(esc).join(', ')}</td></tr>`).join(''); setHTML('tbl-access-review', html || '<tr><td colspan="3" class="text-center p-3">No data</td></tr>'); }
+  async function loadAnomalies(){ let rows=[]; try{ rows = await MHAPI.json('/admin.php?action=anomalies','GET'); }catch(e){ rows=[]; } const html=(rows||[]).map(a=>`<li class=\"list-group-item\"><span class=\"text-danger\">${esc(a.type||'Anomaly')}:</span> ${esc(a.description||'')}</li>`).join(''); setHTML('list-anomalies', html || '<li class="list-group-item">No anomalies</li>'); }
+  async function loadDataRequests(){ let rows=[]; try{ rows = await MHAPI.json('/admin.php?action=data_requests','GET'); }catch(e){ rows=[]; } const html=(rows||[]).map(r=>`<tr><td>${esc(r.date||'')}</td><td>${esc(r.user||'')}</td><td>${esc(r.type||'')}</td><td>${esc(r.status||'')}</td><td class=\"text-right pr-3\"><button class=\"btn btn-sm btn-outline-primary\" onclick=\"App.viewProof(${r.id})\">Proof</button></td></tr>`).join(''); setHTML('tbl-data-requests', html || '<tr><td colspan="5" class="text-center p-3">No requests</td></tr>'); }
+  async function loadPolicies(){ let rows=[]; try{ rows = await MHAPI.json('/admin.php?action=policy_acks','GET'); }catch(e){ rows=[]; } const html=(rows||[]).map(r=>`<tr><td>${esc(r.user||'')}</td><td>${esc(r.policy||'')}</td><td>${esc(r.version||'')}</td><td>${esc(r.date||'')}</td></tr>`).join(''); setHTML('tbl-policies', html || '<tr><td colspan="4" class="text-center p-3">No acknowledgments</td></tr>'); }
+  async function setMfaEnforcement(on){ try{ await MHAPI.json('/admin.php?action=set_mfa_enforcement','POST', { enforce: !!on }); showToast('success','MFA enforcement '+(on?'enabled':'disabled')); }catch(e){ showToast('error', e.message||'Failed'); } }
+  function exportComplianceCSV(){ alert('Compliance CSV export will be implemented server-side.'); }
+  function viewProof(id){ alert('Proof of compliance viewer for request '+id+' will open.'); }
+
+  // ===== QR Codes =====
+  async function createQr(){ alert('QR generation will be implemented in Sprint 5'); }
+
+  // ===== Revenue (Dedicated Tab) =====
+  async function loadRevenue(){
+    try{ state.revenue = await MHAPI.json('/admin.php?action=revenue_overview','GET'); }
+    catch(e){ state.revenue = {}; }
+    renderRevenue();
+  }
+  function renderRevenue(){
+    const r = state.revenue || {};
+    set('rev-total', money(r.total));
+    set('rev-arpu', money(r.arpu));
+    set('rev-ltv', money(r.ltv));
+    const paid = (r.active_subscriptions && r.active_subscriptions.paid) || 0;
+    const trial = (r.active_subscriptions && r.active_subscriptions.trial) || 0;
+    set('rev-active', `${fmt(paid)} paid / ${fmt(trial)} trial`);
+    const risk = (r.at_risk_accounts||[]).map(x=>`<li>${esc(x.name||'')} <span class="small-muted">${esc(x.reason||'')}</span></li>`).join('');
+    setHTML('list-at-risk', risk || '<li>No at-risk accounts</li>');
+    // Doughnut chart by stream
+    const subs = (r.streams && r.streams.subscriptions) || r.subscriptions || 0;
+    const sponsors = (r.streams && r.streams.sponsors) || r.sponsors || 0;
+    const addons = (r.streams && r.streams.addons) || r.addons || 0;
+    try{
+      if (window.Chart) new Chart(document.getElementById('chartRevenueTab'), { type:'doughnut', data:{ labels:['Subscriptions','Sponsors','Add-ons'], datasets:[{ data:[subs, sponsors, addons], backgroundColor:['#4e73df','#1cc88a','#36b9cc'] }] }, options:{ legend:{ position:'bottom' }, cutoutPercentage: 60 } });
+    }catch(e){}
+    // Forecast simple trend
+    const series = Array.isArray(r.revenue_series) ? r.revenue_series : [];
+    if (series.length >= 2){
+      const last = series[series.length-1]||0, prev = series[series.length-2]||0;
+      const growth = prev>0 ? (last-prev)/prev : 0;
+      const next = last * (1+growth);
+      set('rev-forecast', `Next period forecast: ${money(next)} (${(growth*100).toFixed(1)}%)`);
+      try{ if (window.Chart) new Chart(document.getElementById('chartForecast'), { type:'line', data:{ labels:[...series.map((_,i)=>`P${i+1}`),'Forecast'], datasets:[{ label:'Revenue', data:[...series, next], borderColor:'#4e73df', backgroundColor:'rgba(78,115,223,0.1)' }] }, options:{ legend:{display:false} } }); }catch(e){}
+    } else {
+      set('rev-forecast', 'Insufficient data for forecast');
+    }
+  }
+  function openNewPlan(){ showToast('info','Plan creation form will open here.'); }
+  function openCampaignApprovals(){ showToast('info','Pending sponsor campaigns list will open here.'); }
+
+  // ===== Reports (Charts placeholders) =====
+  function initReportsCharts(){
+    if (window.Chart){
+      new Chart(document.getElementById('chartRevenueTrend'), { type:'line', data:{ labels:['Jan','Feb','Mar','Apr','May','Jun'], datasets:[{ label:'Revenue', data:[0,0,0,0,0,0], borderColor:'#4e73df', backgroundColor:'rgba(78,115,223,0.1)' }] }, options:{ legend:{display:false} } });
+      new Chart(document.getElementById('chartAdoptions'), { type:'line', data:{ labels:['Jan','Feb','Mar','Apr','May','Jun'], datasets:[{ label:'Adoptions', data:[0,0,0,0,0,0], borderColor:'#1cc88a', backgroundColor:'rgba(28,200,138,0.1)' }] }, options:{ legend:{display:false} } });
+      new Chart(document.getElementById('chartChurn'), { type:'bar', data:{ labels:['Jan','Feb','Mar','Apr','May','Jun'], datasets:[{ label:'Churn', data:[0,0,0,0,0,0], backgroundColor:'#e74a3b' }, { label:'Retention', data:[0,0,0,0,0,0], backgroundColor:'#36b9cc' }] }, options:{ legend:{position:'bottom'} } });
+    }
+  }
+  function exportReportCSV(){ showToast('info','Report export will be implemented.'); }
+  function exportFinanceCSV(){ showToast('info','Finance export will be implemented.'); }
+
+  // ===== Helpers =====
+  function val(id){ return document.getElementById(id).value.trim(); }
+  function setVal(id, v){ const el=document.getElementById(id); if (el) el.value=v; }
+  function set(id, text){ const el = document.getElementById(id); if (el) el.textContent = text==null?'-':text; }
+  function setHTML(id, html){ const el = document.getElementById(id); if (el) el.innerHTML = html; }
+  function esc(s){ return (''+(s||'')).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[c])); }
+  function money(n){ if (n==null) return '-'; return new Intl.NumberFormat(undefined,{style:'currency',currency:'USD'}).format(n); }
+  function fmt(n){ if (n==null) return '-'; return new Intl.NumberFormat().format(n); }
+  function csvEscape(v){ const s = ''+(v==null?'':v); return /[",\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s; }
+  function showToast(type, message){
+    const wrap = document.getElementById('toastWrap'); if (!wrap) return alert(message);
+    const div = document.createElement('div');
+    const cls = type==='error' ? 'toast-error' : (type==='success' ? 'toast-success' : 'toast-info');
+    div.className = 'toast-item '+cls;
+    div.innerHTML = '<div class="toast-body">'+(message||'')+'</div>';
+    wrap.appendChild(div);
+    setTimeout(()=>{ div.style.opacity='0.9'; }, 20);
+    setTimeout(()=>{ try{ wrap.removeChild(div); }catch(e){} }, 4000);
+  }
+  function toastSuccess(msg){ showToast('success', msg); }
+  function toastError(msg){ showToast('error', msg); }
+  function toastInfo(msg){ showToast('info', msg); }
+
+  function refreshAll(){ loadMetrics(); loadRevenue(); loadUsers(); loadAnnouncements(); loadBadges(); loadPlans(); loadInvoices(); loadCampaigns(); loadPermAudit(); initReportsCharts(); loadNotifications(); loadTenantSettings(); loadProfile(); loadAccessLogs(); loadMFAStatus(); loadAccessReview(); loadAnomalies(); loadDataRequests(); loadPolicies(); }
+
+  return { show, logout, refreshAll, openUserModal, saveUser, deleteUser, renderUsers, exportUsers, importUsers, openRoleModal, loadRolePermissions, saveRolePermissions, saveCustomRole, openAnnModal, saveAnnouncement, deleteAnnouncement, openBadgeModal, saveBadge, deleteBadge, createQr, exportReportCSV, exportFinanceCSV, openCampaignModal, openNewPlan, openCampaignApprovals, selectPlan, loadAccessLogs, exportComplianceCSV, setMfaEnforcement, previewLogo, applyTheme, saveTenantSettings, loadTenantSettings, saveProfile, loadProfile, toggleMFA, markAllRead, markRead };
+})();
+
+// Bootstrap
+(function(){
+  MHAuth.requireRole(['admin','super_admin']);
+  App.show('dash');
+  App.refreshAll();
+  document.getElementById('topUser').textContent = (MHAuth.currentUser()||{}).email || 'User';
+})();
+</script>
+</body>
+</html>

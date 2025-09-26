@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MitiHub - School</title>
+  <link href="vendor/fontawesome-free/css/all.min.css" rel="stylesheet">
+  <link href="css/sb-admin-2.min.css" rel="stylesheet">
+  <style>
+    .tab-pane{ display:none; }
+    .tab-pane.active{ display:block; }
+    .small-muted{ font-size:.85rem; color:#6c757d; }
+    .nowrap{ white-space:nowrap; }
+  </style>
+</head>
+<body id="page-top">
+  <div id="wrapper">
+    <!-- Sidebar -->
+    <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
+      <a class="sidebar-brand d-flex align-items-center justify-content-center" href="#" onclick="App.show('sub')">
+        <div class="sidebar-brand-text mx-3">MitiHub</div>
+      </a>
+      <div class="sidebar-heading">Menu</div>
+      <ul id="roleMenu" class="pl-3"></ul>
+    </ul>
+
+    <!-- Content Wrapper -->
+    <div id="content-wrapper" class="d-flex flex-column">
+      <div id="content" class="p-3 p-md-4">
+        <!-- Topbar -->
+        <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top shadow">
+          <button id="sidebarToggleTop" class="btn btn-link d-md-none rounded-circle mr-3"><i class="fa fa-bars"></i></button>
+          <ul class="navbar-nav ml-auto">
+            <li class="nav-item dropdown no-arrow">
+              <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                <span id="topUser" class="mr-2 d-none d-lg-inline text-gray-600 small">School</span>
+                <img class="img-profile rounded-circle" src="img/undraw_profile.svg">
+              </a>
+              <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in" aria-labelledby="userDropdown">
+                <a class="dropdown-item" href="#" onclick="MHAuth.logout()"><i class="fas fa-sign-out-alt fa-sm fa-fw mr-2 text-gray-400"></i>Logout</a>
+              </div>
+            </li>
+          </ul>
+        </nav>
+
+        <!-- Main Container -->
+        <div class="container-fluid">
+          <!-- Subscription Tab -->
+          <div id="tab-sub" class="tab-pane active">
+            <div class="d-sm-flex align-items-center justify-content-between mb-4">
+              <h1 class="h3 mb-0 text-gray-800">Subscription</h1>
+              <div>
+                <button class="btn btn-sm btn-primary" onclick="App.openUpgrade()"><i class="fas fa-arrow-up"></i> Upgrade/Downgrade</button>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-xl-3 col-md-6 mb-4"><div class="card border-left-primary shadow h-100 py-2"><div class="card-body"><div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Plan</div><div id="kpi-plan" class="h5 mb-0 font-weight-bold text-gray-800">-</div></div></div></div>
+              <div class="col-xl-3 col-md-6 mb-4"><div class="card border-left-success shadow h-100 py-2"><div class="card-body"><div class="text-xs font-weight-bold text-success text-uppercase mb-1">Seats</div><div id="kpi-seats" class="h5 mb-0 font-weight-bold text-gray-800">-</div><div class="small-muted">Used / Limit</div></div></div></div>
+              <div class="col-xl-3 col-md-6 mb-4"><div class="card border-left-info shadow h-100 py-2"><div class="card-body"><div class="text-xs font-weight-bold text-info text-uppercase mb-1">Logs (Monthly)</div><div id="kpi-logs" class="h5 mb-0 font-weight-bold text-gray-800">-</div></div></div></div>
+              <div class="col-xl-3 col-md-6 mb-4"><div class="card border-left-warning shadow h-100 py-2"><div class="card-body"><div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Adoptions</div><div id="kpi-adoptions" class="h5 mb-0 font-weight-bold text-gray-800">-</div></div></div></div>
+            </div>
+
+            <div class="row">
+              <div class="col-lg-6">
+                <div class="card shadow mb-4">
+                  <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Current Plan & Add-ons</h6></div>
+                  <div class="card-body">
+                    <div id="plan-summary" class="mb-3">Loading...</div>
+                    <h6 class="font-weight-bold">Add-ons</h6>
+                    <div id="addons" class="mb-2"></div>
+                    <button class="btn btn-sm btn-outline-primary" onclick="App.openAddons()"><i class="fas fa-cart-plus"></i> Purchase Add-ons</button>
+                  </div>
+                </div>
+              </div>
+              <div class="col-lg-6">
+                <div class="card shadow mb-4">
+                  <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Billing History</h6></div>
+                  <div class="card-body p-0">
+                    <div class="table-responsive">
+                      <table class="table table-striped mb-0">
+                        <thead><tr><th>Date</th><th>Invoice</th><th>Amount</th><th>Status</th><th class="text-right pr-3">Receipt</th></tr></thead>
+                        <tbody id="tbl-invoices"></tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Logs Tab (unchanged core feature) -->
+          <div id="tab-logs" class="tab-pane">
+            <div class="d-sm-flex align-items-center justify-content-between mb-4">
+              <h1 class="h3 mb-0 text-gray-800">Monitoring Logs</h1>
+              <div>
+                <button type="button" id="syncBtn" class="btn btn-sm btn-secondary">Sync</button>
+              </div>
+            </div>
+            <div class="card shadow mb-4">
+              <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Submit Monitoring Log</h6></div>
+              <div class="card-body">
+                <form id="logForm" class="form-inline">
+                  <input class="form-control mb-2 mr-sm-2" type="number" step="0.01" id="height_cm" placeholder="Height (cm)">
+                  <input class="form-control mb-2 mr-sm-2" type="text" id="health" placeholder="Health">
+                  <input class="form-control mb-2 mr-sm-2" type="text" id="notes" placeholder="Notes">
+                  <button type="submit" class="btn btn-primary mb-2">Save</button>
+                </form>
+              </div>
+            </div>
+            <div class="card shadow mb-4">
+              <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">My Logs</h6></div>
+              <div class="card-body"><pre id="logs"></pre></div>
+            </div>
+          </div>
+        </div>
+        <!-- End Main Container -->
+      </div>
+
+      <!-- Footer -->
+      <footer class="sticky-footer bg-white">
+        <div class="container my-auto">
+          <div class="copyright text-center my-auto">
+            <span>&copy; MitiHub</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="vendor/jquery/jquery.min.js"></script>
+  <script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="vendor/jquery-easing/jquery.easing.min.js"></script>
+  <script src="vendor/chart.js/Chart.min.js"></script>
+  <script src="js/sb-admin-2.min.js"></script>
+  <script src="../js/app/api.js"></script>
+  <script src="../js/app/i18n.js"></script>
+  <script src="../js/app/auth.js"></script>
+  <script src="../js/app/offline.js"></script>
+  <script>
+    MHAuth.requireRole(['school']);
+    MHAuth.buildMenu(document.getElementById('roleMenu'));
+
+    // Augment sidebar for schools
+    (function augmentSidebar(){
+      const m = document.getElementById('roleMenu');
+      const add = (href, label) => { const li = document.createElement('li'); li.className = 'nav-item'; li.innerHTML = `<a class=\"nav-link\" href=\"#\" onclick=\"App.show('${href}')\">${label}</a>`; m.appendChild(li); };
+      add('sub', 'Subscription');
+      add('logs', 'Monitoring Logs');
+    })();
+
+    const App = (()=>{
+      const state = { sub: null, usage: {}, addons: [], invoices: [], logs: [] };
+
+      function show(tab){
+        for (const el of document.querySelectorAll('.tab-pane')) el.classList.remove('active');
+        const map = { sub:'#tab-sub', logs:'#tab-logs' };
+        (document.querySelector(map[tab]||'#tab-sub')||document.querySelector('#tab-sub')).classList.add('active');
+      }
+
+      // Subscription & Add-ons
+      async function loadSubscription(){
+        try { state.sub = await MHAPI.json('/admin.php?action=tenant_subscription','GET'); } catch(e){ state.sub = {}; }
+        try { state.usage = await MHAPI.json('/admin.php?action=usage_counters','GET'); } catch(e){ state.usage = {}; }
+        renderSubscription();
+      }
+      function renderSubscription(){
+        set('kpi-plan', esc(state.sub?.plan?.name || '—'));
+        const used = Number(state.usage?.seats_used||0), limit = Number(state.sub?.plan?.seat_limit||state.sub?.plan?.seats||0) || 0;
+        set('kpi-seats', `${fmt(used)} / ${fmt(limit||0)}`);
+        set('kpi-logs', fmt(Number(state.usage?.logs_monthly||0)));
+        set('kpi-adoptions', fmt(Number(state.usage?.adoptions_total||0)));
+        setHTML('plan-summary', state.sub?.plan ? `${esc(state.sub.plan.name)} — ${money(state.sub.plan.price)||'-'} / ${esc(state.sub.plan.interval||'month')}` : 'No plan');
+        const addons = Array.isArray(state.sub?.addons) ? state.sub.addons : [];
+        setHTML('addons', addons.map(a=> `<span class=\"badge badge-light mr-1\">${esc(a.name||'')}</span>`).join('') || '<span class="text-muted">No add-ons</span>');
+      }
+      function openUpgrade(){ alert('Plan upgrade/downgrade flow will open here (checkout).'); }
+      function openAddons(){ alert('Add-on purchase flow will open here.'); }
+
+      // Billing
+      async function loadInvoices(){
+        try { state.invoices = await MHAPI.json('/admin.php?action=invoices','GET'); } catch(e){ state.invoices = []; }
+        const rows = (state.invoices||[]).map(i=> `<tr><td>${esc(i.created_at||'')}</td><td>${esc(i.provider_invoice_id||i.id||'')}</td><td>${money(i.amount||0)}</td><td>${esc(i.status||'')}</td><td class=\"text-right pr-3\">${i.hosted_invoice_url?`<a class=\"btn btn-sm btn-outline-primary\" target=\"_blank\" href=\"${esc(i.hosted_invoice_url)}\"><i class=\"fas fa-receipt\"></i></a>`:''}</td></tr>`).join('');
+        setHTML('tbl-invoices', rows || '<tr><td colspan="5" class="text-center p-3">No invoices</td></tr>');
+      }
+
+      // Logs (original functionality)
+      async function loadLogs(){
+        try { state.logs = await MHAPI.json('/app.php?action=my-logs', 'GET'); } catch(e){ state.logs = { error: e.message } }
+        document.getElementById('logs').textContent = JSON.stringify(state.logs, null, 2);
+      }
+      document.addEventListener('submit', async (e)=>{
+        if (e.target && e.target.id === 'logForm'){
+          e.preventDefault();
+          const payload = {
+            height_cm: parseFloat(document.getElementById('height_cm').value || '0') || null,
+            health: document.getElementById('health').value,
+            notes: document.getElementById('notes').value,
+          };
+          try { if (navigator.onLine) { await MHAPI.json('/app.php?action=submit-log', 'POST', payload); } else { OfflineLogs.enqueueLog(payload); }
+            alert('Saved'); loadLogs(); } catch(err){ alert(err.message); }
+        }
+      });
+      document.getElementById('syncBtn') && document.getElementById('syncBtn').addEventListener('click', ()=> OfflineLogs.sync().then(loadLogs));
+
+      // Utilities
+      function set(id, text){ const el=document.getElementById(id); if (el) el.textContent = text==null?'-':text; }
+      function setHTML(id, html){ const el=document.getElementById(id); if (el) el.innerHTML = html; }
+      function esc(s){ return (''+(s||'')).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[c])); }
+      function money(n){ if (n==null) return '-'; return new Intl.NumberFormat(undefined,{style:'currency',currency:'USD'}).format(n); }
+      function fmt(n){ if (n==null) return '-'; return new Intl.NumberFormat().format(n); }
+
+      // Public API
+      return { show, loadSubscription, loadInvoices, openUpgrade, openAddons, loadLogs };
+    })();
+
+    // Bootstrap
+    (function(){
+      MHAuth.requireRole(['school']);
+      document.getElementById('topUser').textContent = (MHAuth.currentUser()||{}).email || 'School';
+      App.show('sub');
+      App.loadSubscription();
+      App.loadInvoices();
+      App.loadLogs();
+    })();
+  </script>
+</body>
+</html>

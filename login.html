@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta name="description" content="MitiHub Login">
+  <meta name="author" content="">
+  <title>MitiHub - Login</title>
+  <link href="css/sb-admin-2.min.css" rel="stylesheet">
+</head>
+<body class="bg-gradient-primary">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-xl-10 col-lg-12 col-md-9">
+        <div class="card o-hidden border-0 shadow-lg my-5">
+          <div class="card-body p-0">
+            <div class="row">
+              <div class="col-lg-6 d-none d-lg-block bg-login-image"></div>
+              <div class="col-lg-6">
+                <div class="p-5">
+                  <div class="text-center">
+                    <h1 class="h4 text-gray-900 mb-4" data-i18n="login_title">Sign in to MitiHub</h1>
+                  </div>
+                  <form class="user" id="loginForm">
+                    <div class="form-group">
+                      <input type="text" class="form-control form-control-user" id="identifier" placeholder="Email or Phone">
+                    </div>
+                    <div class="form-group" id="passwordRow">
+                      <input type="password" class="form-control form-control-user" id="password" placeholder="Password">
+                    </div>
+                    <div class="form-group" id="otpRow" style="display:none;">
+                      <input type="text" class="form-control form-control-user" id="otp" placeholder="OTP Code">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-user btn-block" id="loginBtn" data-i18n="login">Login</button>
+                    <button type="button" class="btn btn-secondary btn-user btn-block" id="requestOtpBtn" data-i18n="request_otp">Request OTP</button>
+                    <button type="button" class="btn btn-info btn-user btn-block" id="verifyOtpBtn" style="display:none;" data-i18n="verify_otp">Verify OTP</button>
+                  </form>
+                  <hr>
+                  <div class="text-center">
+                    <a class="small" href="register.html" data-i18n="register">Register</a>
+                  </div>
+                  <div class="text-center mt-2">
+                    <button class="btn btn-sm btn-outline-dark" id="langSw">SW</button>
+                    <button class="btn btn-sm btn-outline-dark" id="langEn">EN</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="../js/app/api.js"></script>
+  <script src="../js/app/i18n.js"></script>
+  <script src="../js/app/auth.js"></script>
+  <script>
+    document.getElementById('langSw').onclick = ()=> I18N.setLocale('sw');
+    document.getElementById('langEn').onclick = ()=> I18N.setLocale('en');
+
+    document.getElementById('loginForm').addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      const id = document.getElementById('identifier').value.trim();
+      const pw = document.getElementById('password').value;
+      if (!id || !pw) return alert('Enter email/phone and password');
+      try { await MHAuth.doPasswordLogin(id, pw); } catch(err){ alert(err.message); }
+    });
+
+    document.getElementById('requestOtpBtn').addEventListener('click', async ()=>{
+      const id = document.getElementById('identifier').value.trim();
+      if (!id) return alert('Enter email or phone');
+      try {
+        const res = await MHAuth.requestOtp(id);
+        document.getElementById('otpRow').style.display = '';
+        document.getElementById('verifyOtpBtn').style.display = '';
+        alert('OTP sent' + (res.dev_code ? (' (dev: ' + res.dev_code + ')') : ''));
+      } catch(err){ alert(err.message); }
+    });
+
+    document.getElementById('verifyOtpBtn').addEventListener('click', async ()=>{
+      const id = document.getElementById('identifier').value.trim();
+      const code = document.getElementById('otp').value.trim();
+      if (!id || !code) return alert('Enter identifier and OTP');
+      try { await MHAuth.verifyOtp(id, code); } catch(err){ alert(err.message); }
+    });
+  </script>
+</body>
+</html>

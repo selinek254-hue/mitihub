@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MitiHub - Approvals</title>
+  <link href="css/sb-admin-2.min.css" rel="stylesheet">
+</head>
+<body id="page-top">
+  <div id="wrapper">
+    <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
+      <a class="sidebar-brand d-flex align-items-center justify-content-center" href="#">
+        <div class="sidebar-brand-text mx-3">MitiHub</div>
+      </a>
+      <div class="sidebar-heading">Menu</div>
+      <ul id="roleMenu" class="pl-3"></ul>
+    </ul>
+    <div id="content-wrapper" class="d-flex flex-column">
+      <div id="content" class="m-4">
+        <h1 class="h3 mb-4 text-gray-800">Approvals</h1>
+        <div class="card shadow mb-4">
+          <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Pending Users</h6></div>
+          <div class="card-body">
+            <table class="table"><thead><tr><th>ID</th><th>Name</th><th>Role</th><th>Email</th><th>Phone</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="rows"></tbody></table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="../js/app/api.js"></script>
+  <script src="../js/app/i18n.js"></script>
+  <script src="../js/app/auth.js"></script>
+  <script>
+    MHAuth.requireRole(['admin']);
+    MHAuth.buildMenu(document.getElementById('roleMenu'));
+
+    async function load(){
+      const users = await MHAPI.json('/admin.php?action=users', 'GET');
+      const rows = users.filter(u=>u.status==='pending').map(u=>
+        `<tr><td>${u.id}</td><td>${u.name}</td><td>${u.role}</td><td>${u.email||''}</td><td>${u.phone||''}</td><td>${u.status}</td>
+        <td>
+          <button class='btn btn-sm btn-success' onclick='decide(${u.id},"approved")'>Approve</button>
+          <button class='btn btn-sm btn-danger' onclick='decide(${u.id},"rejected")'>Reject</button>
+        </td></tr>`
+      ).join('');
+      document.getElementById('rows').innerHTML = rows || '<tr><td colspan="7">No pending users</td></tr>';
+    }
+
+    async function decide(id, status){
+      await MHAPI.json('/admin.php?action=approve', 'POST', { id, status });
+      await load();
+    }
+
+    window.decide = decide;
+    load();
+  </script>
+</body>
+</html>
